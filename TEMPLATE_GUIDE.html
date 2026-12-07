@@ -97,16 +97,12 @@ first feature end to end about half a day.</div>
 <h2 id="quickstart">2. New machine: quick path</h2>
 <p>Follow these steps in order on a fresh Windows 11 machine. Each step links to the detailed section if something goes wrong.
 When you finish you have the tools, the template, a generated project running in the browser and green tests.</p>
-<div class="callout"><strong>You need:</strong> a GitHub account with access to the private repository, internet access to github.com, nuget.org and
+<div class="callout"><strong>You need:</strong> a GitHub account (free; needed for the package token), internet access to github.com, nuget.org and
 registry.npmjs.org (or your company mirrors), and permission to install software (or the IT software centre).</div>
-<div class="callout ok"><strong>Fastest:</strong> steps 2–6 are done by one PowerShell script, <code>setup-windows.ps1</code>: see
-<a href="#windows">Windows setup with PowerShell</a>. Do step 1, run the script, then continue at step 7.</div>
+<div class="callout ok"><strong>Fastest:</strong> steps 1–3 and 5 are done by one PowerShell script, <code>setup-windows.ps1</code>: see
+<a href="#windows">Windows setup with PowerShell</a>. Create the token (step 4), run the script, then continue at step 6.</div>
 
 <ol class="steps">
-<li><strong>Get access to the repository</strong>. The repository <code>syyok-mohammad/platform-template</code> is <strong>private</strong>: send your GitHub
-user name to the owner, who adds you under <em>Settings → Collaborators → Add people</em>. Accept the invitation from the e-mail or from
-<a href="https://github.com/notifications">github.com/notifications</a>. Without access, installing the template fails with <em>not found</em>.</li>
-
 <li><strong>Install the tools</strong> (normal PowerShell; accept the prompts). <a href="#machine">Details</a>
 <pre><code>winget install --id Microsoft.DotNet.SDK.10 -e
 winget install --id OpenJS.NodeJS.LTS -e
@@ -130,7 +126,7 @@ node --version       # v22 or later (an LTS version: 22, 24, ...)
 npm --version        # 10.x or later
 git --version</code></pre></li>
 
-<li><strong>Create a GitHub token</strong> for the template feed (GitHub Packages always asks for one):
+<li><strong>Create a GitHub token</strong> for the template feed (the repository is public, but the GitHub Packages NuGet feed always asks for a token):
 GitHub → your picture → <em>Settings → Developer settings → Personal access tokens → <strong>Tokens (classic)</strong> → Generate new token (classic)</em>.
 Tick only <code>read:packages</code>, choose an expiry, generate, and copy the token (it is shown once).
 <span class="muted">Fine-grained tokens do not work with the NuGet registry of GitHub Packages.</span></li>
@@ -175,19 +171,19 @@ cd C:\src\demo\frontend\portal;   npm test</code></pre></li>
 <h3>Done when</h3>
 <table><tr><th>Check</th><th>Expected</th></tr><tr><td><code>dotnet new list platform-starter</code></td><td>one line, template <code>platform-starter</code></td></tr><tr><td><code>dotnet build</code> in <code>backend</code></td><td><code>0 Warning(s)</code>, <code>0 Error(s)</code></td></tr><tr><td><code>http://localhost:5080/health/live</code></td><td><code>{"status":"live"}</code></td></tr><tr><td><code>http://localhost:4200</code></td><td>sign-in page; after sign-in the home page with the menu</td></tr><tr><td><code>dotnet test</code> / <code>npm test</code></td><td>all tests passed</td></tr></table>
 <p>Next: <a href="#after-create">First hour on a new project</a> (if you start a real product) or <a href="#feature">Build a feature end to end</a> (to learn the patterns).
-Joining an existing project instead? Skip steps 7–11 and follow <a href="#join">Join an existing project</a>.</p>
+Joining an existing project instead? Skip steps 6–10 and follow <a href="#join">Join an existing project</a>.</p>
 <h2 id="windows">3. Windows setup with PowerShell</h2>
 <p><code>setup-windows.ps1</code> prepares a Windows 10/11 machine in one run: tools, settings, the GitHub Packages feed and the template.
 It works in the built-in <strong>Windows PowerShell 5.1</strong> and in PowerShell 7, skips anything already done, and can be run again at any time
 (for example with a new token).</p>
 
-<h3>1. Get access</h3>
-<p>The repository is <strong>private</strong>. Ask the owner to add your GitHub user as a collaborator, accept the invitation, and create a classic token with
-<code>read:packages</code> (<a href="#quickstart">quick path</a> steps 1 and 5). The script asks for the token; it is not shown on screen and is stored
+<h3>1. Create a token</h3>
+<p>The repository is public: reading and cloning need no account. Only the template package needs a classic GitHub token with
+<code>read:packages</code> (<a href="#quickstart">quick path</a> step 4). The script asks for the token; it is not shown on screen and is stored
 encrypted for your Windows user only.</p>
 
 <h3>2. Get the script</h3>
-<table><tr><th>Way</th><th>How</th></tr><tr><td>Copy it from this guide</td><td>Open <a href="#ps-script-listing">the script listing</a> below → <em>Copy</em> → paste into Notepad → <em>Save as</em> <code>C:\src\setup-windows.ps1</code> (Save as type: <em>All files</em>). The script is plain ASCII, so any encoding works.</td></tr><tr><td>Download from GitHub</td><td>Signed in to GitHub, open the repository → <code>setup-windows.ps1</code> → <em>Download raw file</em>, then in PowerShell: <code>Unblock-File $HOME\Downloads\setup-windows.ps1</code></td></tr><tr><td>Clone the repository</td><td>If Git is already installed: <code>git clone https://github.com/syyok-mohammad/platform-template.git</code> (Git Credential Manager opens the browser to sign in the first time). The script is in the root folder.</td></tr></table>
+<table><tr><th>Way</th><th>How</th></tr><tr><td>Copy it from this guide</td><td>Open <a href="#ps-script-listing">the script listing</a> below → <em>Copy</em> → paste into Notepad → <em>Save as</em> <code>C:\src\setup-windows.ps1</code> (Save as type: <em>All files</em>). The script is plain ASCII, so any encoding works.</td></tr><tr><td>Download from GitHub</td><td>Open the repository → <code>setup-windows.ps1</code> → <em>Download raw file</em>, then in PowerShell: <code>Unblock-File $HOME\Downloads\setup-windows.ps1</code></td></tr><tr><td>Clone the repository</td><td>If Git is already installed: <code>git clone https://github.com/syyok-mohammad/platform-template.git</code> (public: no sign-in needed). The script is in the root folder.</td></tr></table>
 
 <h3>3. Run it</h3>
 <p>Open <strong>Windows Terminal</strong> or <strong>PowerShell</strong> as your normal user (not "Run as administrator"; the script asks for elevation
@@ -393,8 +389,8 @@ if (-not $SkipTemplate) {
     if (-not $dotnetOk) { throw &#x27;.NET SDK 10 or later is required for the template. Open a new PowerShell window and run this script again.&#x27; }
 
     Write-Step &quot;GitHub Packages feed &#x27;$FeedName&#x27;&quot;
-    Write-Host &#x27;   You need: access to github.com/syyok-mohammad/platform-template (ask the owner to add you as a collaborator)&#x27;
-    Write-Host &#x27;   and a classic token with read:packages: GitHub &gt; Settings &gt; Developer settings &gt; Personal access tokens &gt; Tokens (classic).&#x27;
+    Write-Host &#x27;   You need a classic GitHub token with read:packages (GitHub Packages asks for one even for public packages):&#x27;
+    Write-Host &#x27;   GitHub &gt; Settings &gt; Developer settings &gt; Personal access tokens &gt; Tokens (classic).&#x27;
     $sources = (&amp; dotnet nuget list source) -join &quot;`n&quot;
     $feedExists = $sources -match [regex]::Escape($FeedUrl)
     if (-not $GitHubUser) { $GitHubUser = Read-Host &#x27;GitHub user name&#x27; }
@@ -421,7 +417,7 @@ if (-not $SkipTemplate) {
     Invoke-Action &quot;dotnet new install $TemplatePackage --force&quot; {
         &amp; dotnet new install $TemplatePackage --force
         if ($LASTEXITCODE -ne 0) {
-            throw &quot;Install failed. 401/403: token wrong, expired, missing read:packages or not SSO-authorized. 404/not found: you have no access to the repository yet.&quot;
+            throw &quot;Install failed. 401/403: token wrong, expired or missing read:packages. Not found: check the feed (dotnet nuget list source).&quot;
         }
     }
     if (-not $DryRun) { &amp; dotnet new list platform-starter }
@@ -499,14 +495,13 @@ ollama --version     # optional</code></pre>
 <h2 id="install">5. Install the template</h2>
 <p>The template is published as the NuGet template package <strong>Platform.Starter.Templates</strong> on GitHub Packages
 (source: <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a>).
-The repository and the package are <strong>private</strong>: you need to be a collaborator (ask the owner; accept the invitation) before anything below works.
+The repository is public; the package feed still needs a token (step 1), a GitHub requirement for NuGet packages.
 On Windows, <a href="#windows">setup-windows.ps1</a> does steps 1–2 for you after you create the token.</p>
 <h3>1. Create a GitHub token (once)</h3>
 <ol class="steps">
 <li>GitHub → <em>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</em>.</li>
 <li>Tick only <code>read:packages</code>, set an expiry; if your organization uses SSO, click <em>Configure SSO → Authorize</em> next to the token.</li>
-<li>Copy the token (shown once) and treat it like a password. If installing later fails with <em>403</em> although you are a collaborator,
-create the token again with <code>repo</code> in addition to <code>read:packages</code>.</li>
+<li>Copy the token (shown once) and treat it like a password.</li>
 <li><span class="muted">Use a <strong>classic</strong> token: fine-grained tokens are not supported by the NuGet registry of GitHub Packages.</span></li>
 </ol>
 <h3>2. Add the feed and install</h3>
@@ -518,9 +513,8 @@ dotnet new install Platform.Starter.Templates
 dotnet new list platform-starter
 dotnet new platform-starter --help</code></pre>
 <table><tr><th>Task</th><th>Command</th></tr><tr><td>Install a specific version</td><td><code>dotnet new install Platform.Starter.Templates::1.2.0</code></td></tr><tr><td>Check for / apply updates</td><td><code>dotnet new update --check-only</code> · <code>dotnet new update</code></td></tr><tr><td>List installed templates</td><td><code>dotnet new uninstall</code> (without an argument)</td></tr><tr><td>Remove</td><td><code>dotnet new uninstall Platform.Starter.Templates</code></td></tr><tr><td>Token expired / 401</td><td><code>dotnet nuget update source platform-template --username &lt;user&gt; --password &lt;new token&gt;</code></td></tr><tr><td>Feed already added (<em>name already exists</em>)</td><td>use <code>dotnet nuget update source platform-template …</code>; check with <code>dotnet nuget list source</code></td></tr><tr><td>Releases and versions</td><td><a href="https://github.com/syyok-mohammad/platform-template/pkgs/nuget/Platform.Starter.Templates">package page</a> · <a href="https://github.com/syyok-mohammad/platform-template/actions">workflow runs</a></td></tr></table>
-<h3 id="install-source">Alternative: install from source</h3>
-<p>Useful to try a branch or when the feed is not reachable. You still need access to the private repository; the first <code>git clone</code> opens
-the browser to sign in (Git Credential Manager) and remembers you. Update with <code>git pull</code> and the install command again with <code>--force</code>.</p>
+<h3 id="install-source">Alternative: install from source (no token)</h3>
+<p>The repository is public, so cloning needs no account or token. Useful without a token, to try a branch or when the feed is not reachable. Update with <code>git pull</code> and the install command again with <code>--force</code>.</p>
 <pre><code>git clone https://github.com/syyok-mohammad/platform-template.git
 dotnet new install .\platform-template            # keep the folder: the install points to it</code></pre>
 <h2 id="options">6. All template options</h2>
@@ -976,7 +970,7 @@ dotnet new platform-starter -n Try.Min -o $env:TEMP\try-min -db PostgreSql --iau
 cd $env:TEMP\try-full\backend; dotnet test Try.Full.slnx
 cd $env:TEMP\try-full;          ./tools/new-module.ps1 -Name Demo; cd frontend/portal; npm ci; npx ng build</code></pre>
 
-<h2 id="trouble">18. Troubleshooting</h2><table><tr><th>Symptom</th><th>Fix</th></tr><tr><td><code>No templates or subcommands found matching: 'platform-starter'</code></td><td>Install it: <code>dotnet new install Platform.Starter.Templates</code> (feed added? see <a href="#install">Install</a>); check <code>dotnet new list platform-starter</code>.</td></tr><tr><td><code>dotnet</code> / <code>node</code> not recognized</td><td>Reopen the terminal; check <code>where.exe dotnet</code>; reinstall.</td></tr><tr><td>Wrong .NET SDK version used</td><td><code>dotnet --list-sdks</code>; remove a <code>global.json</code> pinning an older SDK in a parent folder.</td></tr><tr><td><code>npm.ps1 cannot be loaded</code></td><td><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td></tr><tr><td>Install says <em>not found</em> / 404, or <code>git clone</code> says <em>Repository not found</em></td><td>The repository is private: you are not a collaborator yet, or the invitation is not accepted, or you are signed in with another GitHub account (Windows: <em>Credential Manager → Windows Credentials → git:https://github.com</em> → remove, then clone again).</td></tr><tr><td><code>setup-windows.ps1 cannot be loaded</code> / <em>not digitally signed</em></td><td>Run it with <code>powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-windows.ps1</code>, or <code>Unblock-File .\setup-windows.ps1</code> after downloading.</td></tr><tr><td><code>winget</code> is not recognized</td><td>Install <em>App Installer</em> from the Microsoft Store (or ask IT), or install the tools by hand (<a href="#machine">machine setup</a>).</td></tr><tr><td><code>401 Unauthorized</code> / package not found on install</td><td>Token missing, expired, without <code>read:packages</code>, or not SSO-authorized: <code>dotnet nuget update source platform-template --password &lt;new token&gt;</code>.</td></tr><tr><td>Restore fails for <code>SASO.InternalAuth.*</code></td><td>Restore from <code>backend/</code> so its <code>nuget.config</code> is used.</td></tr><tr><td>NuGet / npm time out</td><td>Proxy or mirror settings (<a href="#machine">machine setup</a>).</td></tr><tr><td>Filename too long</td><td>Long paths in Git and Windows; keep repos in a short path such as <code>C:\src</code>.</td></tr><tr><td>Build fails on a warning</td><td>By design: fix it, do not suppress it.</td></tr><tr><td>API stops: <code>Unsafe configuration: …</code></td><td>Dev settings outside Development: set <code>ASPNETCORE_ENVIRONMENT=Development</code> locally, or fix the listed setting.</td></tr><tr><td>Port 5080 / 4200 in use</td><td><code>Get-NetTCPConnection -LocalPort 5080</code>; or change <code>launchSettings.json</code>, <code>ng serve --port</code> and <code>proxy.conf.json</code>.</td></tr><tr><td>Portal: "The server cannot be reached"</td><td>Backend not running on 5080.</td></tr><tr><td>CORS error in the browser</td><td>Add your portal origin to <code>Cors:Origins</code>.</td></tr><tr><td><code>admin</code> cannot sign in</td><td>Seeded only in Development with local accounts on and no local account yet; otherwise <code>-- create-admin --user admin2</code>.</td></tr><tr><td>TOTP codes rejected</td><td>Sync PC and phone clocks; use a recovery code.</td></tr><tr><td>TOTP lost after moving the project</td><td>Keep the Data Protection keys (<code>data/keys</code> or <code>DataProtection:KeysPath</code>).</td></tr><tr><td>SQL Server container exits</td><td>Give Docker ≥ 2 GB RAM; strong <code>MSSQL_SA_PASSWORD</code>; <code>docker compose logs sqlserver</code>.</td></tr><tr><td>"The AI model is not available"</td><td><code>ollama list</code> shows the model? <code>Llm:Provider=Local</code>? Ollama on 11434? Slow CPU: raise <code>Llm:AttemptTimeoutSeconds</code>.</td></tr><tr><td>API refuses to start: LLM host not on-prem</td><td>Add the host to <code>Llm:OnPremHosts</code> (cloud hosts are never allowed).</td></tr><tr><td><code>new-module.ps1</code>: already exists</td><td>Choose another name, or delete the half-created folder and its solution entries.</td></tr><tr><td><code>dotnet ef</code> not found</td><td><code>dotnet tool restore</code> in <code>backend/</code>.</td></tr><tr><td>400 <code>common.invalid_sort</code></td><td>The sort field is not in the endpoint's whitelist.</td></tr></table><h2 id="cheat">19. Cheat sheet</h2><pre><code># template
+<h2 id="trouble">18. Troubleshooting</h2><table><tr><th>Symptom</th><th>Fix</th></tr><tr><td><code>No templates or subcommands found matching: 'platform-starter'</code></td><td>Install it: <code>dotnet new install Platform.Starter.Templates</code> (feed added? see <a href="#install">Install</a>); check <code>dotnet new list platform-starter</code>.</td></tr><tr><td><code>dotnet</code> / <code>node</code> not recognized</td><td>Reopen the terminal; check <code>where.exe dotnet</code>; reinstall.</td></tr><tr><td>Wrong .NET SDK version used</td><td><code>dotnet --list-sdks</code>; remove a <code>global.json</code> pinning an older SDK in a parent folder.</td></tr><tr><td><code>npm.ps1 cannot be loaded</code></td><td><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td></tr><tr><td>Install says <em>not found</em> / 404, or <code>git clone</code> says <em>Repository not found</em></td><td>Check the spelling of the URL and feed. If the repository was made private again, you need to be added as a collaborator; a wrong stored GitHub login can also cause it (Windows: <em>Credential Manager → Windows Credentials → git:https://github.com</em> → remove, then clone again).</td></tr><tr><td><code>setup-windows.ps1 cannot be loaded</code> / <em>not digitally signed</em></td><td>Run it with <code>powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-windows.ps1</code>, or <code>Unblock-File .\setup-windows.ps1</code> after downloading.</td></tr><tr><td><code>winget</code> is not recognized</td><td>Install <em>App Installer</em> from the Microsoft Store (or ask IT), or install the tools by hand (<a href="#machine">machine setup</a>).</td></tr><tr><td><code>401 Unauthorized</code> / package not found on install</td><td>Token missing, expired, without <code>read:packages</code>, or not SSO-authorized: <code>dotnet nuget update source platform-template --password &lt;new token&gt;</code>.</td></tr><tr><td>Restore fails for <code>SASO.InternalAuth.*</code></td><td>Restore from <code>backend/</code> so its <code>nuget.config</code> is used.</td></tr><tr><td>NuGet / npm time out</td><td>Proxy or mirror settings (<a href="#machine">machine setup</a>).</td></tr><tr><td>Filename too long</td><td>Long paths in Git and Windows; keep repos in a short path such as <code>C:\src</code>.</td></tr><tr><td>Build fails on a warning</td><td>By design: fix it, do not suppress it.</td></tr><tr><td>API stops: <code>Unsafe configuration: …</code></td><td>Dev settings outside Development: set <code>ASPNETCORE_ENVIRONMENT=Development</code> locally, or fix the listed setting.</td></tr><tr><td>Port 5080 / 4200 in use</td><td><code>Get-NetTCPConnection -LocalPort 5080</code>; or change <code>launchSettings.json</code>, <code>ng serve --port</code> and <code>proxy.conf.json</code>.</td></tr><tr><td>Portal: "The server cannot be reached"</td><td>Backend not running on 5080.</td></tr><tr><td>CORS error in the browser</td><td>Add your portal origin to <code>Cors:Origins</code>.</td></tr><tr><td><code>admin</code> cannot sign in</td><td>Seeded only in Development with local accounts on and no local account yet; otherwise <code>-- create-admin --user admin2</code>.</td></tr><tr><td>TOTP codes rejected</td><td>Sync PC and phone clocks; use a recovery code.</td></tr><tr><td>TOTP lost after moving the project</td><td>Keep the Data Protection keys (<code>data/keys</code> or <code>DataProtection:KeysPath</code>).</td></tr><tr><td>SQL Server container exits</td><td>Give Docker ≥ 2 GB RAM; strong <code>MSSQL_SA_PASSWORD</code>; <code>docker compose logs sqlserver</code>.</td></tr><tr><td>"The AI model is not available"</td><td><code>ollama list</code> shows the model? <code>Llm:Provider=Local</code>? Ollama on 11434? Slow CPU: raise <code>Llm:AttemptTimeoutSeconds</code>.</td></tr><tr><td>API refuses to start: LLM host not on-prem</td><td>Add the host to <code>Llm:OnPremHosts</code> (cloud hosts are never allowed).</td></tr><tr><td><code>new-module.ps1</code>: already exists</td><td>Choose another name, or delete the half-created folder and its solution entries.</td></tr><tr><td><code>dotnet ef</code> not found</td><td><code>dotnet tool restore</code> in <code>backend/</code>.</td></tr><tr><td>400 <code>common.invalid_sort</code></td><td>The sort field is not in the endpoint's whitelist.</td></tr></table><h2 id="cheat">19. Cheat sheet</h2><pre><code># template
 dotnet new install Platform.Starter.Templates     dotnet new update     dotnet new platform-starter --help
 dotnet new platform-starter -n Co.Product -o folder
    [-db Both|SqlServer|PostgreSql] [--iauth true|false] [--iauth-otp Server|Required|Disabled]

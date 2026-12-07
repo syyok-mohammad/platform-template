@@ -178,8 +178,8 @@ if (-not $SkipTemplate) {
     if (-not $dotnetOk) { throw '.NET SDK 10 or later is required for the template. Open a new PowerShell window and run this script again.' }
 
     Write-Step "GitHub Packages feed '$FeedName'"
-    Write-Host '   You need: access to github.com/syyok-mohammad/platform-template (ask the owner to add you as a collaborator)'
-    Write-Host '   and a classic token with read:packages: GitHub > Settings > Developer settings > Personal access tokens > Tokens (classic).'
+    Write-Host '   You need a classic GitHub token with read:packages (GitHub Packages asks for one even for public packages):'
+    Write-Host '   GitHub > Settings > Developer settings > Personal access tokens > Tokens (classic).'
     $sources = (& dotnet nuget list source) -join "`n"
     $feedExists = $sources -match [regex]::Escape($FeedUrl)
     if (-not $GitHubUser) { $GitHubUser = Read-Host 'GitHub user name' }
@@ -206,7 +206,7 @@ if (-not $SkipTemplate) {
     Invoke-Action "dotnet new install $TemplatePackage --force" {
         & dotnet new install $TemplatePackage --force
         if ($LASTEXITCODE -ne 0) {
-            throw "Install failed. 401/403: token wrong, expired, missing read:packages or not SSO-authorized. 404/not found: you have no access to the repository yet."
+            throw "Install failed. 401/403: token wrong, expired or missing read:packages. Not found: check the feed (dotnet nuget list source)."
         }
     }
     if (-not $DryRun) { & dotnet new list platform-starter }

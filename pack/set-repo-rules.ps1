@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Owner only: makes the repository pull-only for collaborators (personal account, private repository).
+  Owner only: blocks pushes to all branches and tags for everyone except the owner (personal-account repository).
 
 .DESCRIPTION
   On a personal-account repository every collaborator has write access. This script creates (or updates) two rulesets
@@ -9,7 +9,7 @@
     read-only-tags      all tags:     restrict creations, updates, deletions (a v* tag publishes the template)
   The owner is on the bypass list ("Repository admin", always). Collaborators keep read access: clone, pull, install the package.
 
-  Rulesets on a PRIVATE personal repository need GitHub Pro; without it the API answers 403 or 404 ("Upgrade to GitHub Pro").
+  Free on a PUBLIC repository. On a private personal repository rulesets need GitHub Pro (the API then answers 403/404).
 
   Needs the GitHub CLI, signed in as the owner:
     winget install --id GitHub.cli -e
@@ -36,7 +36,7 @@ function Invoke-Gh {
     if ($LASTEXITCODE -ne 0) {
         $text = ($out | Out-String).Trim()
         if ($text -match 'Upgrade to GitHub Pro|403|404') {
-            throw "GitHub refused ($text). Rulesets on a private personal repository need GitHub Pro, and you must be signed in as the owner (gh auth status)."
+            throw "GitHub refused ($text). Sign in as the owner (gh auth status). If the repository is private, rulesets need GitHub Pro."
         }
         throw "gh $($Arguments -join ' ') failed: $text"
     }
@@ -98,6 +98,6 @@ foreach ($w in $wanted) {
 }
 if (-not $Remove) {
     Write-Host ''
-    Write-Host 'Done. Only you can push branches and tags. Verify with a collaborator (REPO_ACCESS_GUIDE.html, "Verify read-only"),'
+    Write-Host 'Done. Only you can push branches and tags (REPO_ACCESS_GUIDE.html, "Verify"),'
     Write-Host 'and see blocked pushes under Settings > Rules > Insights.'
 }

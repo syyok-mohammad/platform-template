@@ -57,16 +57,12 @@ first feature end to end about half a day.</div>
 sec('quickstart', 'New machine: quick path', 'Start', f'''
 <p>Follow these steps in order on a fresh Windows 11 machine. Each step links to the detailed section if something goes wrong.
 When you finish you have the tools, the template, a generated project running in the browser and green tests.</p>
-<div class="callout"><strong>You need:</strong> a GitHub account with access to the private repository, internet access to github.com, nuget.org and
+<div class="callout"><strong>You need:</strong> a GitHub account (free; needed for the package token), internet access to github.com, nuget.org and
 registry.npmjs.org (or your company mirrors), and permission to install software (or the IT software centre).</div>
-<div class="callout ok"><strong>Fastest:</strong> steps 2–6 are done by one PowerShell script, <code>setup-windows.ps1</code>: see
-<a href="#windows">Windows setup with PowerShell</a>. Do step 1, run the script, then continue at step 7.</div>
+<div class="callout ok"><strong>Fastest:</strong> steps 1–3 and 5 are done by one PowerShell script, <code>setup-windows.ps1</code>: see
+<a href="#windows">Windows setup with PowerShell</a>. Create the token (step 4), run the script, then continue at step 6.</div>
 
 <ol class="steps">
-<li><strong>Get access to the repository</strong>. The repository <code>syyok-mohammad/platform-template</code> is <strong>private</strong>: send your GitHub
-user name to the owner, who adds you under <em>Settings → Collaborators → Add people</em>. Accept the invitation from the e-mail or from
-<a href="https://github.com/notifications">github.com/notifications</a>. Without access, installing the template fails with <em>not found</em>.</li>
-
 <li><strong>Install the tools</strong> (normal PowerShell; accept the prompts). <a href="#machine">Details</a>
 {code("""
 winget install --id Microsoft.DotNet.SDK.10 -e
@@ -96,7 +92,7 @@ npm --version        # 10.x or later
 git --version
 """)}</li>
 
-<li><strong>Create a GitHub token</strong> for the template feed (GitHub Packages always asks for one):
+<li><strong>Create a GitHub token</strong> for the template feed (the repository is public, but the GitHub Packages NuGet feed always asks for a token):
 GitHub → your picture → <em>Settings → Developer settings → Personal access tokens → <strong>Tokens (classic)</strong> → Generate new token (classic)</em>.
 Tick only <code>read:packages</code>, choose an expiry, generate, and copy the token (it is shown once).
 <span class="muted">Fine-grained tokens do not work with the NuGet registry of GitHub Packages.</span></li>
@@ -157,7 +153,7 @@ cd C:\\src\\demo\\frontend\\portal;   npm test
  ['<code>dotnet test</code> / <code>npm test</code>', 'all tests passed'],
 ])}
 <p>Next: <a href="#after-create">First hour on a new project</a> (if you start a real product) or <a href="#feature">Build a feature end to end</a> (to learn the patterns).
-Joining an existing project instead? Skip steps 7–11 and follow <a href="#join">Join an existing project</a>.</p>
+Joining an existing project instead? Skip steps 6–10 and follow <a href="#join">Join an existing project</a>.</p>
 ''')
 
 # =========================================================== windows powershell
@@ -167,16 +163,16 @@ sec('windows', 'Windows setup with PowerShell', 'Machine', f"""
 It works in the built-in <strong>Windows PowerShell 5.1</strong> and in PowerShell 7, skips anything already done, and can be run again at any time
 (for example with a new token).</p>
 
-<h3>1. Get access</h3>
-<p>The repository is <strong>private</strong>. Ask the owner to add your GitHub user as a collaborator, accept the invitation, and create a classic token with
-<code>read:packages</code> (<a href="#quickstart">quick path</a> steps 1 and 5). The script asks for the token; it is not shown on screen and is stored
+<h3>1. Create a token</h3>
+<p>The repository is public: reading and cloning need no account. Only the template package needs a classic GitHub token with
+<code>read:packages</code> (<a href="#quickstart">quick path</a> step 4). The script asks for the token; it is not shown on screen and is stored
 encrypted for your Windows user only.</p>
 
 <h3>2. Get the script</h3>
 {rows(['Way', 'How'], [
  ['Copy it from this guide', 'Open <a href="#ps-script-listing">the script listing</a> below → <em>Copy</em> → paste into Notepad → <em>Save as</em> <code>C:\\src\\setup-windows.ps1</code> (Save as type: <em>All files</em>). The script is plain ASCII, so any encoding works.'],
- ['Download from GitHub', 'Signed in to GitHub, open the repository → <code>setup-windows.ps1</code> → <em>Download raw file</em>, then in PowerShell: <code>Unblock-File $HOME\\Downloads\\setup-windows.ps1</code>'],
- ['Clone the repository', 'If Git is already installed: <code>git clone https://github.com/syyok-mohammad/platform-template.git</code> (Git Credential Manager opens the browser to sign in the first time). The script is in the root folder.'],
+ ['Download from GitHub', 'Open the repository → <code>setup-windows.ps1</code> → <em>Download raw file</em>, then in PowerShell: <code>Unblock-File $HOME\\Downloads\\setup-windows.ps1</code>'],
+ ['Clone the repository', 'If Git is already installed: <code>git clone https://github.com/syyok-mohammad/platform-template.git</code> (public: no sign-in needed). The script is in the root folder.'],
 ])}
 
 <h3>3. Run it</h3>
@@ -332,14 +328,13 @@ ollama --version     # optional
 sec('install', 'Install the template', 'Template', f'''
 <p>The template is published as the NuGet template package <strong>Platform.Starter.Templates</strong> on GitHub Packages
 (source: <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a>).
-The repository and the package are <strong>private</strong>: you need to be a collaborator (ask the owner; accept the invitation) before anything below works.
+The repository is public; the package feed still needs a token (step 1), a GitHub requirement for NuGet packages.
 On Windows, <a href="#windows">setup-windows.ps1</a> does steps 1–2 for you after you create the token.</p>
 <h3>1. Create a GitHub token (once)</h3>
 <ol class="steps">
 <li>GitHub → <em>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</em>.</li>
 <li>Tick only <code>read:packages</code>, set an expiry; if your organization uses SSO, click <em>Configure SSO → Authorize</em> next to the token.</li>
-<li>Copy the token (shown once) and treat it like a password. If installing later fails with <em>403</em> although you are a collaborator,
-create the token again with <code>repo</code> in addition to <code>read:packages</code>.</li>
+<li>Copy the token (shown once) and treat it like a password.</li>
 <li><span class="muted">Use a <strong>classic</strong> token: fine-grained tokens are not supported by the NuGet registry of GitHub Packages.</span></li>
 </ol>
 <h3>2. Add the feed and install</h3>
@@ -361,9 +356,8 @@ dotnet new platform-starter --help
  ['Feed already added (<em>name already exists</em>)', 'use <code>dotnet nuget update source platform-template …</code>; check with <code>dotnet nuget list source</code>'],
  ['Releases and versions', '<a href="https://github.com/syyok-mohammad/platform-template/pkgs/nuget/Platform.Starter.Templates">package page</a> · <a href="https://github.com/syyok-mohammad/platform-template/actions">workflow runs</a>'],
 ])}
-<h3 id="install-source">Alternative: install from source</h3>
-<p>Useful to try a branch or when the feed is not reachable. You still need access to the private repository; the first <code>git clone</code> opens
-the browser to sign in (Git Credential Manager) and remembers you. Update with <code>git pull</code> and the install command again with <code>--force</code>.</p>
+<h3 id="install-source">Alternative: install from source (no token)</h3>
+<p>The repository is public, so cloning needs no account or token. Useful without a token, to try a branch or when the feed is not reachable. Update with <code>git pull</code> and the install command again with <code>--force</code>.</p>
 {code("""
 git clone https://github.com/syyok-mohammad/platform-template.git
 dotnet new install .\\platform-template            # keep the folder: the install points to it
@@ -1047,7 +1041,7 @@ sec('trouble', 'Troubleshooting', 'Help', rows(['Symptom', 'Fix'], [
  ['<code>dotnet</code> / <code>node</code> not recognized', 'Reopen the terminal; check <code>where.exe dotnet</code>; reinstall.'],
  ['Wrong .NET SDK version used', '<code>dotnet --list-sdks</code>; remove a <code>global.json</code> pinning an older SDK in a parent folder.'],
  ['<code>npm.ps1 cannot be loaded</code>', '<code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>'],
- ['Install says <em>not found</em> / 404, or <code>git clone</code> says <em>Repository not found</em>', 'The repository is private: you are not a collaborator yet, or the invitation is not accepted, or you are signed in with another GitHub account (Windows: <em>Credential Manager → Windows Credentials → git:https://github.com</em> → remove, then clone again).'],
+ ['Install says <em>not found</em> / 404, or <code>git clone</code> says <em>Repository not found</em>', 'Check the spelling of the URL and feed. If the repository was made private again, you need to be added as a collaborator; a wrong stored GitHub login can also cause it (Windows: <em>Credential Manager → Windows Credentials → git:https://github.com</em> → remove, then clone again).'],
  ['<code>setup-windows.ps1 cannot be loaded</code> / <em>not digitally signed</em>', 'Run it with <code>powershell -NoProfile -ExecutionPolicy Bypass -File .\\setup-windows.ps1</code>, or <code>Unblock-File .\\setup-windows.ps1</code> after downloading.'],
  ['<code>winget</code> is not recognized', 'Install <em>App Installer</em> from the Microsoft Store (or ask IT), or install the tools by hand (<a href="#machine">machine setup</a>).'],
  ['<code>401 Unauthorized</code> / package not found on install', 'Token missing, expired, without <code>read:packages</code>, or not SSO-authorized: <code>dotnet nuget update source platform-template --password &lt;new token&gt;</code>.'],

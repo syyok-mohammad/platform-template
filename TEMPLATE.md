@@ -6,9 +6,8 @@ This repository is the source of the `dotnet new` template **platform-starter**,
 
 ## Use it (developers)
 
-The repository and the package are **private**. First ask the owner to add your GitHub user as a collaborator and accept the invitation.
-Then create a classic token: GitHub → Settings → Developer settings → Personal access tokens → **Tokens (classic)** → scope `read:packages`
-(if installing fails with 403, add `repo`). Fine-grained tokens do not work with the GitHub Packages NuGet feed.
+The repository is **public**: cloning needs no account. The package feed (GitHub Packages) still needs a classic token: GitHub → Settings → Developer settings → Personal access tokens → **Tokens (classic)** → scope `read:packages`
+Fine-grained tokens do not work with the GitHub Packages NuGet feed.
 
 **Windows (recommended):** one script installs the tools (.NET SDK, Node.js LTS, Git, VS Code; optionally Docker, Ollama, PowerShell 7),
 applies the settings, adds the feed and installs the template. Get `setup-windows.ps1` from this repository (or copy it from
@@ -34,7 +33,7 @@ dotnet new platform-starter -n Acme.Inventory -o acme-inventory [options]
 | Specific version | `dotnet new install Platform.Starter.Templates::1.2.0` |
 | Check / apply updates | `dotnet new update --check-only` · `dotnet new update` |
 | Remove | `dotnet new uninstall Platform.Starter.Templates` |
-| Without the feed (from source, needs repository access) | `git clone https://github.com/syyok-mohammad/platform-template.git; dotnet new install .\platform-template` |
+| Without the feed (from source, no token) | `git clone https://github.com/syyok-mohammad/platform-template.git; dotnet new install .\platform-template` |
 
 ## Options
 
