@@ -6,11 +6,20 @@ This repository is the source of the `dotnet new` template **platform-starter**,
 
 ## Use it (developers)
 
-GitHub Packages always needs a token, even to read. Once per machine:
+The repository and the package are **private**. First ask the owner to add your GitHub user as a collaborator and accept the invitation.
+Then create a classic token: GitHub → Settings → Developer settings → Personal access tokens → **Tokens (classic)** → scope `read:packages`
+(if installing fails with 403, add `repo`). Fine-grained tokens do not work with the GitHub Packages NuGet feed.
 
-1. GitHub → Settings → Developer settings → Personal access tokens → **Tokens (classic)** → scope `read:packages`
-   (and `repo` if this repository is private). If the organization uses SSO, authorize the token for it.
-2. Add the feed and install:
+**Windows (recommended):** one script installs the tools (.NET SDK, Node.js LTS, Git, VS Code; optionally Docker, Ollama, PowerShell 7),
+applies the settings, adds the feed and installs the template. Get `setup-windows.ps1` from this repository (or copy it from
+[TEMPLATE_GUIDE.html](TEMPLATE_GUIDE.html), section "Windows setup with PowerShell"), then in a normal PowerShell window:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-windows.ps1 -DryRun -SkipTemplate   # preview, changes nothing
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-windows.ps1                         # add -WithDocker / -WithOllama / -WithPwsh
+```
+
+**By hand (any OS):**
 
 ```powershell
 dotnet nuget add source https://nuget.pkg.github.com/syyok-mohammad/index.json --name platform-template --username <your-github-user> --password <token>
@@ -25,7 +34,7 @@ dotnet new platform-starter -n Acme.Inventory -o acme-inventory [options]
 | Specific version | `dotnet new install Platform.Starter.Templates::1.2.0` |
 | Check / apply updates | `dotnet new update --check-only` · `dotnet new update` |
 | Remove | `dotnet new uninstall Platform.Starter.Templates` |
-| Without the feed (from source) | `git clone https://github.com/syyok-mohammad/platform-template.git; dotnet new install .\platform-template` |
+| Without the feed (from source, needs repository access) | `git clone https://github.com/syyok-mohammad/platform-template.git; dotnet new install .\platform-template` |
 
 ## Options
 

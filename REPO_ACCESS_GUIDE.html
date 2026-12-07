@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>platform-template – Owner guide: developers pull, only the owner pushes</title>
+<link rel="stylesheet" href="docs/assets/docs.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <a class="title" href="#top">Repository access</a>
+  <div class="group">Understand</div>
+  <a href="#goal">Goal</a>
+  <a href="#how">How it works</a>
+  <div class="group">Set up (owner, once)</div>
+  <a href="#pro">1. GitHub Pro</a>
+  <a href="#rules">2. Rulesets</a>
+  <a href="#release">3. Release guard</a>
+  <a href="#people">4. Add developers</a>
+  <a href="#verify">5. Verify</a>
+  <div class="group">Developers</div>
+  <a href="#tokens">Tokens</a>
+  <a href="#pull">Clone and pull</a>
+  <div class="group">Operate</div>
+  <a href="#onboard">Onboard / offboard</a>
+  <a href="#limits">What rulesets do not stop</a>
+  <a href="#trouble">Troubleshooting</a>
+  <a href="#later">Changing approach later</a>
+</nav>
+<main id="top">
+<header class="hero">
+  <h1>Owner guide: developers pull, only you push</h1>
+  <p>For the owner of <code>github.com/syyok-mohammad/platform-template</code>: a <strong>private</strong> repository on a <strong>personal account</strong>.
+  Developers clone, pull and install the template with their token; nobody but you can push branches or tags or publish a release.
+  Menu names are GitHub's as of late 2026; they move occasionally, but the settings keep their names.</p>
+</header>
+
+<h2 id="goal">Goal</h2>
+<table>
+<tr><th>Developers can</th><th>Developers cannot</th></tr>
+<tr><td>clone and pull the source · install and update the template (<code>dotnet new install</code>) · open issues</td>
+<td>push commits · create or delete branches · push tags · publish a release · force-push</td></tr>
+</table>
+
+<h2 id="how">How it works</h2>
+<div class="callout warn">On a personal-account repository every collaborator gets <strong>write</strong> access: GitHub has no read-only collaborator role there.
+So access is made read-only by three locks on top of it.</div>
+<table>
+<tr><th>Lock</th><th>Stops</th><th>Set up in</th></tr>
+<tr><td>Ruleset <code>read-only-branches</code> (all branches)</td><td>pushing, creating, deleting, force-pushing any branch</td><td><a href="#rules">step 2</a></td></tr>
+<tr><td>Ruleset <code>read-only-tags</code> (all tags)</td><td>pushing, moving, deleting any tag (a <code>v*</code> tag publishes a release)</td><td><a href="#rules">step 2</a></td></tr>
+<tr><td>Guard in <code>publish-template.yml</code></td><td>a collaborator starting or re-running the publish workflow by hand</td><td><a href="#release">step 3</a> (already in the repository)</td></tr>
+</table>
+<p>You are on the rulesets' bypass list as <em>Repository admin</em>, so your own pushes, tags and releases keep working exactly as now.
+A developer's token never grants more than the rules allow: even a token with the full <code>repo</code> scope cannot push.</p>
+
+<h2 id="pro">1. GitHub Pro (needed for private repositories)</h2>
+<p>Rulesets on a <strong>private</strong> repository of a personal account need <strong>GitHub Pro</strong>. On GitHub Free the <em>Rules</em> page shows an upgrade
+notice, and the script below fails with <em>Upgrade to GitHub Pro</em>.</p>
+<ol class="steps">
+<li>Your picture → <em>Settings → Billing and licensing → Plans</em> (or <em>Billing and plans</em>) → <strong>Upgrade to Pro</strong>.</li>
+<li>Check: repository → <em>Settings → Rules → Rulesets</em> shows <em>New ruleset</em> without an upgrade notice.</li>
+</ol>
+
+<h2 id="rules">2. Create the rulesets</h2>
+<h3>Option 1: script (recommended)</h3>
+<p><code>pack/set-repo-rules.ps1</code> creates both rulesets, or updates them if they exist. Run it again any time; <code>-Check</code> shows the current
+state, <code>-Remove</code> deletes them. It uses the GitHub CLI signed in as you.</p>
+<pre><code>winget install --id GitHub.cli -e          # once; then open a new PowerShell window
+gh auth login                              # GitHub.com, HTTPS, login with a web browser
+
+cd C:\path\to\platform-template
+powershell -NoProfile -ExecutionPolicy Bypass -File .\pack\set-repo-rules.ps1 -Check   # current rulesets and collaborators
+powershell -NoProfile -ExecutionPolicy Bypass -File .\pack\set-repo-rules.ps1          # create / update
+powershell -NoProfile -ExecutionPolicy Bypass -File .\pack\set-repo-rules.ps1 -Check   # confirm: both rulesets "active"</code></pre>
+
+<h3>Option 2: by hand in the browser</h3>
+<p>Repository → <em>Settings → Rules → Rulesets → New ruleset → <strong>New branch ruleset</strong></em>:</p>
+<table>
+<tr><th>Field</th><th>Value</th></tr>
+<tr><td>Ruleset name</td><td><code>read-only-branches</code></td></tr>
+<tr><td>Enforcement status</td><td><strong>Active</strong></td></tr>
+<tr><td>Bypass list</td><td><em>Add bypass → Repository admin</em> → <em>Always allow</em></td></tr>
+<tr><td>Target branches</td><td><em>Add target → Include all branches</em></td></tr>
+<tr><td>Branch rules</td><td>☑ Restrict creations · ☑ Restrict updates · ☑ Restrict deletions · ☑ Block force pushes (leave the others unticked)</td></tr>
+</table>
+<p>Click <em>Create</em>. Then <em>New ruleset → <strong>New tag ruleset</strong></em>: name <code>read-only-tags</code>, <strong>Active</strong>, same bypass
+(<em>Repository admin, Always allow</em>), target <em>Include all tags</em>, rules ☑ Restrict creations · ☑ Restrict updates · ☑ Restrict deletions. <em>Create</em>.</p>
+<div class="callout">Do not tick <em>Require a pull request</em> or <em>Require status checks</em>: they are for review workflows, and with bypass they only
+add prompts for you. <em>Restrict updates</em> already blocks every push from everyone else.</div>
+
+<h2 id="release">3. Release guard (already done)</h2>
+<p>Collaborators have write access, and write access may start workflows by hand. <code>.github/workflows/publish-template.yml</code> therefore runs the
+publish job only for you:</p>
+<pre><code>jobs:
+  publish:
+    if: github.triggering_actor == github.repository_owner</code></pre>
+<p>A run started or re-run by anyone else shows as <em>skipped</em> and publishes nothing. Tag pushes can only come from you (tag ruleset), so a tag release is
+yours too. Commit and push this workflow change before adding developers.</p>
+
+<h2 id="people">4. Add developers</h2>
+<ol class="steps">
+<li>Repository → <em>Settings → Collaborators → Add people</em> → GitHub user name or e-mail → <em>Add to this repository</em>.</li>
+<li>The developer accepts the invitation (e-mail, or <a href="https://github.com/notifications">github.com/notifications</a>); it expires after 7 days.</li>
+<li>Send them <code>TEMPLATE_GUIDE.html</code> (quick path, or <code>setup-windows.ps1</code>) and the <a href="#tokens">token table</a> below.</li>
+</ol>
+
+<h2 id="verify">5. Verify (once, with one developer)</h2>
+<pre><code>git clone https://github.com/syyok-mohammad/platform-template.git
+cd platform-template
+git pull                                             # works
+git switch -c push-test; git commit --allow-empty -m "push test"
+git push -u origin push-test                         # REJECTED
+git tag v0.0.0-test; git push origin v0.0.0-test     # REJECTED
+dotnet new install Platform.Starter.Templates        # works (feed added with read:packages token)</code></pre>
+<p>Expected rejection:</p>
+<pre><code>remote: error: GH013: Repository rule violations found for refs/heads/push-test.
+remote: - Cannot create ref due to creations being restricted.
+ ! [remote rejected] push-test -> push-test (push declined due to repository rule violations)</code></pre>
+<p>Also ask them to open <em>Actions → publish-template → Run workflow</em> with version <code>0.0.0-test</code>: the run must end as <strong>skipped</strong>.
+Blocked attempts appear under repository <em>Settings → Rules → Insights</em>. Afterwards the developer deletes the local test branch and tag
+(<code>git switch main; git branch -D push-test; git tag -d v0.0.0-test</code>).</p>
+
+<h2 id="tokens">Developers: which token for what</h2>
+<table>
+<tr><th>Task</th><th>What to use</th></tr>
+<tr><td>Clone / pull the source</td><td><strong>Browser sign-in</strong> (simplest): Git for Windows' Credential Manager opens the browser on the first <code>git clone</code> and remembers it.
+Without a browser: a <strong>classic</strong> token with <code>repo</code>.</td></tr>
+<tr><td>Install / update the template package</td><td><strong>classic</strong> token with <code>read:packages</code> (if install says 403, add <code>repo</code>)</td></tr>
+<tr><td>One token for both</td><td>classic token with <code>repo</code> + <code>read:packages</code></td></tr>
+<tr><td>Build server that only pulls</td><td>a <strong>deploy key</strong>: repository → <em>Settings → Deploy keys → Add deploy key</em>, <em>Allow write access</em> unticked (read-only SSH key for this repository only)</td></tr>
+</table>
+<div class="callout warn"><strong>Fine-grained tokens do not work here</strong>: a fine-grained token only reaches repositories owned by the token's owner or by their
+organizations, not repositories they collaborate on in someone's personal account. The GitHub Packages NuGet feed does not accept them either.
+Classic tokens: <em>Settings → Developer settings → Personal access tokens → Tokens (classic)</em>; always set an expiry.</div>
+<p>The <code>repo</code> scope sounds broad, but here it is limited by the rulesets: the developer still cannot push to this repository.</p>
+
+<h2 id="pull">Developers: clone and pull</h2>
+<pre><code>git clone https://github.com/syyok-mohammad/platform-template.git
+#   browser opens -> sign in   (or: Username = GitHub user, Password = classic token)
+cd platform-template
+git pull                       # later updates; credentials are remembered</code></pre>
+<p>Never put the token in the URL (<code>https://user:token@github.com/…</code>): it is saved in <code>.git/config</code> and shell history.
+Replace a stored login: Windows <em>Credential Manager → Windows Credentials → git:https://github.com</em> → Remove, then pull again.</p>
+
+<h2 id="onboard">Onboard and offboard</h2>
+<table>
+<tr><th>When</th><th>Do</th></tr>
+<tr><td>New developer</td><td><em>Settings → Collaborators → Add people</em>; send the guides</td></tr>
+<tr><td>Developer leaves</td><td><em>Settings → Collaborators</em> → <em>Remove</em>: clone, pull and package access end at once; their fork of the private repository is deleted</td></tr>
+<tr><td>Token leaked</td><td>the developer deletes it (<em>Developer settings → Personal access tokens</em>) and creates a new one; nothing to change on your side</td></tr>
+<tr><td>Check who has access</td><td><code>pack\set-repo-rules.ps1 -Check</code>, or <em>Settings → Collaborators</em></td></tr>
+<tr><td>Who cloned</td><td><em>Insights → Traffic</em> (counts only, last 14 days)</td></tr>
+</table>
+
+<h2 id="limits">What rulesets do not stop</h2>
+<p>Collaborators still have write access for everything that is not a branch or tag. Acceptable for a team, but know it:</p>
+<table>
+<tr><th>Collaborators can still</th><th>Mitigation</th></tr>
+<tr><td>Edit or close issues, labels and milestones; edit the wiki</td><td>Turn off what you do not use: <em>Settings → General → Features</em> (Wiki, Projects, Discussions)</td></tr>
+<tr><td>Fork the private repository (the fork stays private and is removed when you remove them)</td><td>no switch for personal accounts; remove people who no longer need access</td></tr>
+<tr><td>Cancel or re-run workflow runs, enable/disable workflows</td><td>the publish job is owner-only (<a href="#release">step 3</a>); re-enable a workflow under <em>Actions</em></td></tr>
+<tr><td>Create a GitHub <em>Release</em> page for an existing tag</td><td>creating a new tag is blocked; delete unwanted release pages under <em>Releases</em></td></tr>
+<tr><td>Read and download all the source</td><td>that is the point of read access; keep secrets out of the repository (they belong in user secrets / environment variables)</td></tr>
+</table>
+
+<h2 id="trouble">Troubleshooting</h2>
+<table>
+<tr><th>Symptom</th><th>Cause / fix</th></tr>
+<tr><td>Developer can still push</td><td>Ruleset not <em>Active</em> (<em>Evaluate</em> only logs), target not "all branches/tags", or they were added to the bypass list. <code>set-repo-rules.ps1 -Check</code>.</td></tr>
+<tr><td>You cannot push any more</td><td>Bypass is missing: the ruleset must list <em>Repository admin → Always allow</em>; run <code>set-repo-rules.ps1</code> again (it resets both).</td></tr>
+<tr><td>Script: <em>Upgrade to GitHub Pro</em> / 403 / 404</td><td>Pro not active yet, or <code>gh</code> signed in as another account (<code>gh auth status</code>, <code>gh auth login</code>).</td></tr>
+<tr><td>Your tag push did not publish</td><td>Tag must match <code>v*.*.*</code>; see <em>Actions → publish-template</em>. A <em>skipped</em> run means it was not triggered by you.</td></tr>
+<tr><td><em>Repository not found</em> on clone</td><td>Invitation not accepted or expired; signed in as another account (Credential Manager entry); fine-grained token (use browser sign-in or a classic <code>repo</code> token).</td></tr>
+<tr><td>Package install 401 / 403</td><td>Classic token missing <code>read:packages</code> (add <code>repo</code> on 403), or expired: <code>dotnet nuget update source platform-template --username &lt;user&gt; --password &lt;token&gt;</code>.</td></tr>
+</table>
+
+<h2 id="later">Changing approach later</h2>
+<p>If the team grows, moving the repository to a free <strong>organization</strong> gives a real <em>Read</em> role (no Pro needed, fine-grained read-only tokens,
+teams). <em>Settings → General → Transfer ownership</em>; then republish the package once and change the feed URL from <code>syyok-mohammad</code> to the
+organization in <code>setup-windows.ps1</code>, <code>TEMPLATE.md</code>, <code>pack/</code> and the guide.</p>
+</main>
+</div>
+</body>
+</html>

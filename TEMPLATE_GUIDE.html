@@ -63,12 +63,16 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
 
 h2, h3 { scroll-margin-top: 1rem; }
 a.card { color: inherit; text-decoration: none; }
+details.listing { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .6rem 1rem; position: relative; }
+details.listing summary { cursor: pointer; font-weight: 600; }
+.copybtn { position: absolute; top: .5rem; inset-inline-end: .75rem; border: 1px solid var(--border); background: var(--primary); color: #fff;
+  border-radius: 6px; padding: .25rem .8rem; cursor: pointer; font: inherit; font-size: .85rem; }
 @media print { nav.toc { display: none; } .layout { display: block; } pre { white-space: pre-wrap; } }
 </style>
 </head>
 <body>
 <div class="layout">
-<nav class="toc"><a class="title" href="#top">Developer guide</a><div class="group">Start</div><a href="#overview">What you get</a><div class="group">Machine</div><a href="#machine">Set up the machine</a><div class="group">Template</div><a href="#install">Install the template</a><a href="#options">All template options</a><a href="#create">Create the project</a><div class="group">Run</div><a href="#try">Run it the first time</a><a href="#after-create">First hour on a new project</a><div class="group">Configure</div><a href="#settings">All run-time settings</a><a href="#how-to-set">How to set options</a><div class="group">Develop</div><a href="#feature">Build a feature end to end</a><a href="#services">Real database, LLM and iauth</a><a href="#daily">Daily workflow</a><a href="#join">Join an existing project</a><a href="#updates">When the template improves</a><a href="#maintain">Maintain the template</a><div class="group">Help</div><a href="#trouble">Troubleshooting</a><a href="#cheat">Cheat sheet</a></nav>
+<nav class="toc"><a class="title" href="#top">Developer guide</a><div class="group">Start</div><a href="#overview">What you get</a><a href="#quickstart">New machine: quick path</a><div class="group">Machine</div><a href="#windows">Windows setup with PowerShell</a><a href="#machine">Set up the machine</a><div class="group">Template</div><a href="#install">Install the template</a><a href="#options">All template options</a><a href="#create">Create the project</a><div class="group">Run</div><a href="#try">Run it the first time</a><a href="#after-create">First hour on a new project</a><div class="group">Configure</div><a href="#settings">All run-time settings</a><a href="#how-to-set">How to set options</a><div class="group">Develop</div><a href="#feature">Build a feature end to end</a><a href="#services">Real database, LLM and iauth</a><a href="#daily">Daily workflow</a><a href="#join">Join an existing project</a><a href="#updates">When the template improves</a><a href="#maintain">Maintain the template</a><div class="group">Help</div><a href="#trouble">Troubleshooting</a><a href="#cheat">Cheat sheet</a></nav>
 <main id="top">
 <header class="hero">
 <h1>platform-starter – developer guide</h1>
@@ -87,10 +91,358 @@ Arabic and English (right-to-left), light and dark.</div>
 CI workflow, docker-compose, module generator.</div>
 </div>
 <h3>Which part do you need?</h3>
-<table><tr><th>You are…</th><th>Read</th></tr><tr><td>New to the team, new laptop</td><td><a href="#machine">Set up the machine</a> → <a href="#install">Install the template</a> → <a href="#try">Run it</a></td></tr><tr><td>Starting a new platform or tool</td><td><a href="#options">Choose the options</a> → <a href="#create">Create</a> → <a href="#after-create">First hour</a> → <a href="#feature">Build a feature</a></td></tr><tr><td>Configuring an installation</td><td><a href="#settings">All run-time settings</a> → <a href="#how-to-set">How to set them</a></td></tr><tr><td>Joining a project that already exists</td><td><a href="#machine">Set up the machine</a> → <a href="#join">Join an existing project</a></td></tr><tr><td>Maintaining the template</td><td><a href="#maintain">Maintain the template</a></td></tr></table>
+<table><tr><th>You are…</th><th>Read</th></tr><tr><td>New to the team, new laptop</td><td><a href="#quickstart"><strong>New machine: quick path</strong></a> (one page, top to bottom) or the one-script <a href="#windows">Windows setup with PowerShell</a>; details in <a href="#machine">Set up the machine</a> and <a href="#install">Install the template</a></td></tr><tr><td>Starting a new platform or tool</td><td><a href="#options">Choose the options</a> → <a href="#create">Create</a> → <a href="#after-create">First hour</a> → <a href="#feature">Build a feature</a></td></tr><tr><td>Configuring an installation</td><td><a href="#settings">All run-time settings</a> → <a href="#how-to-set">How to set them</a></td></tr><tr><td>Joining a project that already exists</td><td><a href="#machine">Set up the machine</a> → <a href="#join">Join an existing project</a></td></tr><tr><td>Maintaining the template</td><td><a href="#maintain">Maintain the template</a></td></tr></table>
 <div class="callout"><strong>Time needed:</strong> machine setup 30–60 minutes (mostly downloads) · creating and running a project 10 minutes ·
 first feature end to end about half a day.</div>
-<h2 id="machine">2. Set up the machine</h2>
+<h2 id="quickstart">2. New machine: quick path</h2>
+<p>Follow these steps in order on a fresh Windows 11 machine. Each step links to the detailed section if something goes wrong.
+When you finish you have the tools, the template, a generated project running in the browser and green tests.</p>
+<div class="callout"><strong>You need:</strong> a GitHub account with access to the private repository, internet access to github.com, nuget.org and
+registry.npmjs.org (or your company mirrors), and permission to install software (or the IT software centre).</div>
+<div class="callout ok"><strong>Fastest:</strong> steps 2–6 are done by one PowerShell script, <code>setup-windows.ps1</code>: see
+<a href="#windows">Windows setup with PowerShell</a>. Do step 1, run the script, then continue at step 7.</div>
+
+<ol class="steps">
+<li><strong>Get access to the repository</strong>. The repository <code>syyok-mohammad/platform-template</code> is <strong>private</strong>: send your GitHub
+user name to the owner, who adds you under <em>Settings → Collaborators → Add people</em>. Accept the invitation from the e-mail or from
+<a href="https://github.com/notifications">github.com/notifications</a>. Without access, installing the template fails with <em>not found</em>.</li>
+
+<li><strong>Install the tools</strong> (normal PowerShell; accept the prompts). <a href="#machine">Details</a>
+<pre><code>winget install --id Microsoft.DotNet.SDK.10 -e
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Git.Git -e
+winget install --id Microsoft.VisualStudioCode -e
+winget install --id Docker.DockerDesktop -e      # optional: real databases, Ollama</code></pre>
+Then <strong>close and reopen</strong> the terminal (Docker Desktop also needs a restart of Windows).</li>
+
+<li><strong>One-time settings</strong>
+<pre><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+git config --global user.name  &quot;Your Name&quot;
+git config --global user.email &quot;you@example.org&quot;
+git config --global core.longpaths true
+dotnet dev-certs https --trust
+code --install-extension ms-dotnettools.csdevkit
+code --install-extension angular.ng-template</code></pre></li>
+
+<li><strong>Check the versions</strong>
+<pre><code>dotnet --version     # 10.0.x or later
+node --version       # v22 or later (an LTS version: 22, 24, ...)
+npm --version        # 10.x or later
+git --version</code></pre></li>
+
+<li><strong>Create a GitHub token</strong> for the template feed (GitHub Packages always asks for one):
+GitHub → your picture → <em>Settings → Developer settings → Personal access tokens → <strong>Tokens (classic)</strong> → Generate new token (classic)</em>.
+Tick only <code>read:packages</code>, choose an expiry, generate, and copy the token (it is shown once).
+<span class="muted">Fine-grained tokens do not work with the NuGet registry of GitHub Packages.</span></li>
+
+<li><strong>Add the feed and install the template</strong>
+<pre><code>$ghUser  = Read-Host &quot;GitHub user name&quot;
+$ghToken = Read-Host &quot;GitHub token (classic, read:packages)&quot;
+dotnet nuget add source https://nuget.pkg.github.com/syyok-mohammad/index.json `
+  --name platform-template --username $ghUser --password $ghToken
+dotnet new install Platform.Starter.Templates
+dotnet new list platform-starter                 # shows: platform-starter  [C#]  Web/Platform/...</code></pre>
+<span class="muted">The token is stored encrypted for your Windows user in <code>%APPDATA%\NuGet\NuGet.Config</code>. No token at hand?
+<a href="#install-source">Install from source</a> instead.</span></li>
+
+<li><strong>Create a project</strong> (choose the options with your lead: <a href="#options">all options</a>)
+<pre><code>mkdir C:\src; cd C:\src
+dotnet new platform-starter -n Acme.Demo -o demo
+cd demo</code></pre></li>
+
+<li><strong>Start the backend</strong> (terminal 1)
+<pre><code>cd C:\src\demo\backend
+dotnet tool restore
+dotnet run --project src/Hosts/Acme.Demo.Api      # wait for: Now listening on: http://localhost:5080</code></pre></li>
+
+<li><strong>Start the portal</strong> (terminal 2)
+<pre><code>cd C:\src\demo\frontend\portal
+npm ci
+npm start                                          # http://localhost:4200</code></pre></li>
+
+<li><strong>Sign in</strong> at <code>http://localhost:4200</code>: <em>Local account</em> <code>admin</code> / <code>Change-Me-Dev-2026!</code> (scan the QR code with an
+authenticator app), or <em>Organization account</em> <code>dev.gm</code>, any password, OTP <code>123456</code>. Open Requests, Dashboard and the AI assistant;
+switch to العربية and dark mode.</li>
+
+<li><strong>Run the tests</strong> (stop the backend first or use a third terminal)
+<pre><code>cd C:\src\demo\backend;           dotnet test Acme.Demo.slnx
+cd C:\src\demo\frontend\portal;   npm test</code></pre></li>
+
+<li><strong>Read the rules</strong> of the generated project once: <code>AGENTS.md</code>, then <code>docs/architecture/index.html</code>
+(must / must-not, API rules, AI rules) and <code>docs/SETUP_GUIDE.html</code>.</li>
+</ol>
+
+<h3>Done when</h3>
+<table><tr><th>Check</th><th>Expected</th></tr><tr><td><code>dotnet new list platform-starter</code></td><td>one line, template <code>platform-starter</code></td></tr><tr><td><code>dotnet build</code> in <code>backend</code></td><td><code>0 Warning(s)</code>, <code>0 Error(s)</code></td></tr><tr><td><code>http://localhost:5080/health/live</code></td><td><code>{"status":"live"}</code></td></tr><tr><td><code>http://localhost:4200</code></td><td>sign-in page; after sign-in the home page with the menu</td></tr><tr><td><code>dotnet test</code> / <code>npm test</code></td><td>all tests passed</td></tr></table>
+<p>Next: <a href="#after-create">First hour on a new project</a> (if you start a real product) or <a href="#feature">Build a feature end to end</a> (to learn the patterns).
+Joining an existing project instead? Skip steps 7–11 and follow <a href="#join">Join an existing project</a>.</p>
+<h2 id="windows">3. Windows setup with PowerShell</h2>
+<p><code>setup-windows.ps1</code> prepares a Windows 10/11 machine in one run: tools, settings, the GitHub Packages feed and the template.
+It works in the built-in <strong>Windows PowerShell 5.1</strong> and in PowerShell 7, skips anything already done, and can be run again at any time
+(for example with a new token).</p>
+
+<h3>1. Get access</h3>
+<p>The repository is <strong>private</strong>. Ask the owner to add your GitHub user as a collaborator, accept the invitation, and create a classic token with
+<code>read:packages</code> (<a href="#quickstart">quick path</a> steps 1 and 5). The script asks for the token; it is not shown on screen and is stored
+encrypted for your Windows user only.</p>
+
+<h3>2. Get the script</h3>
+<table><tr><th>Way</th><th>How</th></tr><tr><td>Copy it from this guide</td><td>Open <a href="#ps-script-listing">the script listing</a> below → <em>Copy</em> → paste into Notepad → <em>Save as</em> <code>C:\src\setup-windows.ps1</code> (Save as type: <em>All files</em>). The script is plain ASCII, so any encoding works.</td></tr><tr><td>Download from GitHub</td><td>Signed in to GitHub, open the repository → <code>setup-windows.ps1</code> → <em>Download raw file</em>, then in PowerShell: <code>Unblock-File $HOME\Downloads\setup-windows.ps1</code></td></tr><tr><td>Clone the repository</td><td>If Git is already installed: <code>git clone https://github.com/syyok-mohammad/platform-template.git</code> (Git Credential Manager opens the browser to sign in the first time). The script is in the root folder.</td></tr></table>
+
+<h3>3. Run it</h3>
+<p>Open <strong>Windows Terminal</strong> or <strong>PowerShell</strong> as your normal user (not "Run as administrator"; the script asks for elevation
+only once, for Windows long paths).</p>
+<pre><code>cd C:\src
+# preview: shows what would be installed or changed, changes nothing
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-windows.ps1 -DryRun -SkipTemplate
+
+# run it (add -WithDocker / -WithOllama / -WithPwsh if you want those too)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-windows.ps1 -WithDocker</code></pre>
+<div class="callout warn">If the script installed tools and then reports <em>dotnet not found</em>, open a <strong>new</strong> PowerShell window and run it again:
+Windows only adds new programs to <code>PATH</code> for new windows. Everything already done is skipped.</div>
+
+<h3>Parameters</h3>
+<table><tr><th>Parameter</th><th>Effect</th></tr><tr><td><code>-DryRun</code></td><td>Print what would be done; change nothing. Combine with <code>-SkipTemplate</code> to avoid the token prompt.</td></tr><tr><td><code>-WithDocker</code></td><td>Also install Docker Desktop (restart Windows afterwards, then start Docker Desktop once).</td></tr><tr><td><code>-WithOllama</code></td><td>Also install Ollama (local LLM).</td></tr><tr><td><code>-WithPwsh</code></td><td>Also install PowerShell 7.</td></tr><tr><td><code>-SkipTools</code></td><td>Do not install tools; only settings, feed and template.</td></tr><tr><td><code>-SkipTemplate</code></td><td>Only tools and settings; no GitHub token needed.</td></tr><tr><td><code>-GitHubUser &lt;name&gt;</code></td><td>Use this GitHub user name instead of asking.</td></tr></table>
+
+<h3>What it does</h3>
+<table><tr><th>Step</th><th>Details</th><th>Skipped when</th></tr><tr><td>Checks</td><td>Windows, PowerShell version, administrator warning, <code>winget</code> present</td><td>—</td></tr><tr><td>Tools</td><td><code>winget install</code>: .NET 10 SDK, Node.js LTS, Git, VS Code (+ Docker Desktop, Ollama, PowerShell 7 on request)</td><td>already installed (.NET: any SDK 10 or later)</td></tr><tr><td>PATH</td><td>reloads <code>PATH</code> in the running window</td><td>—</td></tr><tr><td>Versions</td><td>prints .NET SDK, Node.js, npm and Git versions; warns about Node.js older than 22 or a non-LTS version</td><td>—</td></tr><tr><td>Execution policy</td><td><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td><td>already RemoteSigned/Unrestricted/Bypass</td></tr><tr><td>Git</td><td>asks for <code>user.name</code> / <code>user.email</code>; sets <code>core.longpaths</code></td><td>values already set</td></tr><tr><td>Windows long paths</td><td><code>LongPathsEnabled=1</code> through one UAC prompt (Cancel = skip)</td><td>already enabled</td></tr><tr><td>HTTPS certificate</td><td><code>dotnet dev-certs https --trust</code></td><td>no .NET SDK</td></tr><tr><td>VS Code</td><td>extensions C# Dev Kit, Angular Language Service, EditorConfig</td><td>already installed / no VS Code</td></tr><tr><td>Feed</td><td><code>dotnet nuget add source</code> (or <code>update source</code>) <code>platform-template</code> with your user and token</td><td><code>-SkipTemplate</code></td></tr><tr><td>Template</td><td><code>dotnet new install Platform.Starter.Templates --force</code>, then lists it</td><td><code>-SkipTemplate</code></td></tr><tr><td>Summary</td><td>table of every item and the next commands to run</td><td>—</td></tr></table>
+
+<h3 id="ps-tips">PowerShell essentials for this project</h3>
+<table><tr><th>Task</th><th>PowerShell</th></tr><tr><td>Reload PATH in this window after installing something</td><td><code>$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")</code></td></tr><tr><td>Which program runs</td><td><code>Get-Command dotnet</code> · <code>where.exe node</code></td></tr><tr><td>Environment variable for this window only</td><td><code>$env:ASPNETCORE_ENVIRONMENT = "Development"</code></td></tr><tr><td>Environment variable for your user (new windows)</td><td><code>[Environment]::SetEnvironmentVariable("IAUTH_CLIENT_SECRET", "&lt;secret&gt;", "User")</code></td></tr><tr><td>Remove it again</td><td><code>[Environment]::SetEnvironmentVariable("IAUTH_CLIENT_SECRET", $null, "User")</code></td></tr><tr><td>Type a secret without showing it</td><td><code>$t = Read-Host "Token" -AsSecureString</code></td></tr><tr><td>Run the next command only if the previous one worked</td><td>PowerShell 5.1: <code>dotnet build; if ($?) { dotnet test }</code> · PowerShell 7: <code>dotnet build &amp;&amp; dotnet test</code></td></tr><tr><td>Continue a long command on the next line</td><td>end the line with a backtick <code>`</code> (no space after it)</td></tr><tr><td>Open the portal in a second window</td><td><code>Start-Process powershell -ArgumentList "-NoExit","-Command","cd C:\src\demo\frontend\portal; npm start"</code></td></tr><tr><td>Who is using port 5080</td><td><code>Get-NetTCPConnection -LocalPort 5080 | Select-Object OwningProcess</code> then <code>Stop-Process -Id &lt;pid&gt;</code></td></tr><tr><td>Call the API</td><td><code>Invoke-RestMethod http://localhost:5080/health/live</code> (in 5.1 <code>curl</code> is an alias: use <code>curl.exe</code>)</td></tr><tr><td>Execution policy settings</td><td><code>Get-ExecutionPolicy -List</code></td></tr><tr><td>Files downloaded from the internet refuse to run</td><td><code>Get-ChildItem -Recurse -Filter *.ps1 | Unblock-File</code></td></tr><tr><td>NuGet feeds and template installs</td><td><code>dotnet nuget list source</code> · <code>dotnet new uninstall</code></td></tr><tr><td>Containers</td><td><code>docker compose -f deploy\docker-compose.yml up -d postgres</code> · <code>docker ps</code> · <code>docker compose -f deploy\docker-compose.yml down</code></td></tr></table>
+
+<h3 id="ps-script-listing">The script</h3>
+<details class="listing"><summary><code>setup-windows.ps1</code> (225 lines) – click to show</summary>
+<button type="button" class="copybtn" data-target="ps-script">Copy</button>
+<pre id="ps-script"><code>&lt;#
+.SYNOPSIS
+  Prepares a Windows 10/11 machine for the platform-starter template: tools, settings, GitHub Packages feed, template.
+
+.DESCRIPTION
+  Safe to run more than once: anything already installed or configured is skipped.
+    1. Installs with winget (if missing): .NET 10 SDK, Node.js LTS, Git, VS Code; optional Docker Desktop, Ollama, PowerShell 7.
+    2. Refreshes PATH in this session, checks versions.
+    3. Execution policy (CurrentUser = RemoteSigned), Git identity and long paths, Windows long paths (asks for elevation once),
+       ASP.NET Core development certificate, VS Code extensions.
+    4. Adds the GitHub Packages feed &quot;platform-template&quot; with your GitHub user and a classic token (read:packages), or updates it.
+    5. Installs or updates the template Platform.Starter.Templates and lists it.
+
+  Run from a normal (not administrator) PowerShell window:
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-windows.ps1
+  Options:
+    -WithDocker -WithOllama -WithPwsh   also install Docker Desktop / Ollama / PowerShell 7
+    -SkipTools                          only settings, feed and template
+    -SkipTemplate                       only tools and settings (no GitHub token needed)
+    -GitHubUser &lt;name&gt;                  skip the user-name prompt
+    -DryRun                             show what would be done, change nothing
+
+.LINK
+  https://github.com/syyok-mohammad/platform-template (TEMPLATE_GUIDE.html, section &quot;Windows setup with PowerShell&quot;)
+#&gt;
+[CmdletBinding()]
+param(
+    [switch]$WithDocker,
+    [switch]$WithOllama,
+    [switch]$WithPwsh,
+    [switch]$SkipTools,
+    [switch]$SkipTemplate,
+    [string]$GitHubUser,
+    [switch]$DryRun
+)
+
+$ErrorActionPreference = &#x27;Stop&#x27;
+$FeedName = &#x27;platform-template&#x27;
+$FeedUrl = &#x27;https://nuget.pkg.github.com/syyok-mohammad/index.json&#x27;
+$TemplatePackage = &#x27;Platform.Starter.Templates&#x27;
+$Results = New-Object System.Collections.Generic.List[object]
+
+function Write-Step([string]$Text) { Write-Host &#x27;&#x27;; Write-Host &quot;== $Text&quot; -ForegroundColor Cyan }
+function Write-Ok([string]$Text) { Write-Host &quot;   OK   $Text&quot; -ForegroundColor Green }
+function Write-Skip([string]$Text) { Write-Host &quot;   --   $Text&quot; -ForegroundColor DarkGray }
+function Write-Done([string]$Text) { if (-not $DryRun) { Write-Ok $Text } }
+function Write-Warn2([string]$Text) { Write-Host &quot;   !!   $Text&quot; -ForegroundColor Yellow }
+function Add-Result([string]$Item, [string]$State) { $Results.Add([pscustomobject]@{ Item = $Item; State = $State }) }
+
+function Invoke-Action([string]$Description, [scriptblock]$Action) {
+    if ($DryRun) { Write-Host &quot;   DRY  $Description&quot; -ForegroundColor Magenta; return }
+    &amp; $Action
+}
+
+function Update-SessionPath {
+    $machine = [Environment]::GetEnvironmentVariable(&#x27;Path&#x27;, &#x27;Machine&#x27;)
+    $user = [Environment]::GetEnvironmentVariable(&#x27;Path&#x27;, &#x27;User&#x27;)
+    $env:Path = &quot;$machine;$user&quot;
+}
+
+function Test-Command([string]$Name) { [bool](Get-Command $Name -ErrorAction SilentlyContinue) }
+
+function Install-WingetPackage([string]$Id, [string]$Label, [string]$Command) {
+    if ($Command -and (Test-Command $Command)) { Write-Skip &quot;$Label already installed&quot;; Add-Result $Label &#x27;present&#x27;; return }
+    &amp; winget list --id $Id -e --accept-source-agreements *&gt; $null
+    if ($LASTEXITCODE -eq 0) { Write-Skip &quot;$Label already installed&quot;; Add-Result $Label &#x27;present&#x27;; return }
+    Invoke-Action &quot;winget install $Id&quot; {
+        &amp; winget install --id $Id -e --silent --accept-source-agreements --accept-package-agreements
+        if ($LASTEXITCODE -ne 0) { throw &quot;winget could not install $Id (exit $LASTEXITCODE).&quot; }
+    }
+    Write-Done &quot;$Label installed&quot;
+    Add-Result $Label $(if ($DryRun) { &#x27;would install&#x27; } else { &#x27;installed&#x27; })
+}
+
+function Test-DotnetSdk10OrLater {
+    if (-not (Test-Command &#x27;dotnet&#x27;)) { return $false }
+    [bool](&amp; dotnet --list-sdks | Where-Object { $_ -match &#x27;^(\d+)\.&#x27; -and [int]$Matches[1] -ge 10 })
+}
+
+function ConvertTo-PlainText([Security.SecureString]$Secure) {
+    $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($Secure)
+    try { [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
+}
+
+# ---------------------------------------------------------------------------------------------- checks
+Write-Step &#x27;Checks&#x27;
+if ($DryRun) { Write-Warn2 &#x27;Dry run: nothing will be changed.&#x27; }
+if ([Environment]::OSVersion.Platform -ne &#x27;Win32NT&#x27;) { throw &#x27;This script is for Windows. On macOS/Linux follow the guide.&#x27; }
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if ($isAdmin) { Write-Warn2 &#x27;Running as administrator: tools and settings would be set for the admin account. Prefer a normal window.&#x27; }
+Write-Ok &quot;PowerShell $($PSVersionTable.PSVersion) on Windows $([Environment]::OSVersion.Version)&quot;
+
+# ---------------------------------------------------------------------------------------------- tools
+if (-not $SkipTools) {
+    Write-Step &#x27;Tools (winget)&#x27;
+    if (-not (Test-Command &#x27;winget&#x27;)) {
+        throw &#x27;winget is missing. Install &quot;App Installer&quot; from the Microsoft Store (or ask IT), then run this script again.&#x27;
+    }
+    if (Test-DotnetSdk10OrLater) { Write-Skip &#x27;.NET SDK 10 or later already installed&#x27;; Add-Result &#x27;.NET SDK&#x27; &#x27;present&#x27; }
+    else { Install-WingetPackage &#x27;Microsoft.DotNet.SDK.10&#x27; &#x27;.NET 10 SDK&#x27; $null }
+    Install-WingetPackage &#x27;OpenJS.NodeJS.LTS&#x27; &#x27;Node.js LTS&#x27; &#x27;node&#x27;
+    Install-WingetPackage &#x27;Git.Git&#x27; &#x27;Git&#x27; &#x27;git&#x27;
+    Install-WingetPackage &#x27;Microsoft.VisualStudioCode&#x27; &#x27;VS Code&#x27; &#x27;code&#x27;
+    if ($WithPwsh) { Install-WingetPackage &#x27;Microsoft.PowerShell&#x27; &#x27;PowerShell 7&#x27; &#x27;pwsh&#x27; }
+    if ($WithDocker) { Install-WingetPackage &#x27;Docker.DockerDesktop&#x27; &#x27;Docker Desktop&#x27; &#x27;docker&#x27; }
+    if ($WithOllama) { Install-WingetPackage &#x27;Ollama.Ollama&#x27; &#x27;Ollama&#x27; &#x27;ollama&#x27; }
+    Update-SessionPath
+}
+
+Write-Step &#x27;Versions&#x27;
+$dotnetOk = $false
+if (Test-Command &#x27;dotnet&#x27;) {
+    $sdks = &amp; dotnet --list-sdks
+    $dotnetOk = Test-DotnetSdk10OrLater
+    if ($dotnetOk) { Write-Ok &quot;.NET SDK $((&amp; dotnet --version))&quot; } else { Write-Warn2 &quot;.NET SDK 10 or later not found (installed: $($sdks -join &#x27;, &#x27;))&quot; }
+} else { Write-Warn2 &#x27;dotnet not found (open a new PowerShell window after installing, then run again)&#x27; }
+Add-Result &#x27;.NET SDK 10+ on PATH&#x27; ($(if ($dotnetOk) { &#x27;ok&#x27; } else { &#x27;MISSING&#x27; }))
+foreach ($tool in @(@{ Name = &#x27;node&#x27;; Arg = &#x27;--version&#x27;; Label = &#x27;Node.js&#x27; }, @{ Name = &#x27;npm&#x27;; Arg = &#x27;--version&#x27;; Label = &#x27;npm&#x27; }, @{ Name = &#x27;git&#x27;; Arg = &#x27;--version&#x27;; Label = &#x27;Git&#x27; })) {
+    if (Test-Command $tool.Name) { Write-Ok &quot;$($tool.Label) $((&amp; $tool.Name $tool.Arg) -join &#x27; &#x27;)&quot;; Add-Result &quot;$($tool.Label) on PATH&quot; &#x27;ok&#x27; }
+    else { Write-Warn2 &quot;$($tool.Label) not found&quot;; Add-Result &quot;$($tool.Label) on PATH&quot; &#x27;MISSING&#x27; }
+}
+if (Test-Command &#x27;node&#x27;) {
+    $major = [int]((&amp; node --version).TrimStart(&#x27;v&#x27;).Split(&#x27;.&#x27;)[0])
+    if ($major -lt 22) { Write-Warn2 &quot;Node.js $major is older than 22: install the LTS (winget upgrade OpenJS.NodeJS.LTS)&quot; }
+    elseif ($major % 2 -eq 1) { Write-Warn2 &quot;Node.js $major is not an LTS release; LTS (22, 24, ...) is recommended&quot; }
+}
+
+# ---------------------------------------------------------------------------------------------- settings
+Write-Step &#x27;Settings&#x27;
+$policy = Get-ExecutionPolicy -Scope CurrentUser
+if ($policy -in @(&#x27;RemoteSigned&#x27;, &#x27;Unrestricted&#x27;, &#x27;Bypass&#x27;)) { Write-Skip &quot;Execution policy (CurrentUser) is $policy&quot; }
+else {
+    Invoke-Action &#x27;Set-ExecutionPolicy -Scope CurrentUser RemoteSigned&#x27; { Set-ExecutionPolicy -Scope CurrentUser RemoteSigned -Force }
+    Write-Done &#x27;Execution policy (CurrentUser) = RemoteSigned&#x27;
+}
+
+if (Test-Command &#x27;git&#x27;) {
+    foreach ($key in @(&#x27;user.name&#x27;, &#x27;user.email&#x27;)) {
+        $current = &amp; git config --global $key
+        if ($current) { Write-Skip &quot;git $key = $current&quot; }
+        else {
+            $value = Read-Host &quot;Git $key (used in your commits)&quot;
+            if ($value) { Invoke-Action &quot;git config --global $key&quot; { &amp; git config --global $key $value }; Write-Done &quot;git $key set&quot; }
+        }
+    }
+    Invoke-Action &#x27;git config --global core.longpaths true&#x27; { &amp; git config --global core.longpaths true }
+    Write-Done &#x27;git core.longpaths = true&#x27;
+}
+
+$longPaths = (Get-ItemProperty -Path &#x27;HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem&#x27; -Name LongPathsEnabled -ErrorAction SilentlyContinue).LongPathsEnabled
+if ($longPaths -eq 1) { Write-Skip &#x27;Windows long paths already enabled&#x27;; Add-Result &#x27;Windows long paths&#x27; &#x27;ok&#x27; }
+else {
+    Write-Host &#x27;   Windows long paths need administrator rights once; accept the UAC prompt (or press Cancel to skip).&#x27;
+    try {
+        Invoke-Action &#x27;enable LongPathsEnabled (elevated)&#x27; {
+            Start-Process powershell -Verb RunAs -Wait -ArgumentList &#x27;-NoProfile&#x27;, &#x27;-Command&#x27;,
+                &quot;New-ItemProperty -Path &#x27;HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem&#x27; -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force&quot;
+        }
+        Write-Done &#x27;Windows long paths enabled&#x27;; Add-Result &#x27;Windows long paths&#x27; $(if ($DryRun) { &#x27;would enable&#x27; } else { &#x27;enabled&#x27; })
+    } catch { Write-Warn2 &#x27;Skipped (no elevation). npm or git may fail on very long paths; keep projects in a short folder like C:\src.&#x27;; Add-Result &#x27;Windows long paths&#x27; &#x27;skipped&#x27; }
+}
+
+if ($dotnetOk) {
+    Invoke-Action &#x27;dotnet dev-certs https --trust&#x27; { &amp; dotnet dev-certs https --trust *&gt; $null }
+    Write-Done &#x27;ASP.NET Core development certificate trusted&#x27;
+}
+
+if (Test-Command &#x27;code&#x27;) {
+    $installed = &amp; code --list-extensions
+    foreach ($ext in @(&#x27;ms-dotnettools.csdevkit&#x27;, &#x27;angular.ng-template&#x27;, &#x27;editorconfig.editorconfig&#x27;)) {
+        if ($installed -contains $ext) { Write-Skip &quot;VS Code extension $ext&quot; }
+        else { Invoke-Action &quot;code --install-extension $ext&quot; { &amp; code --install-extension $ext *&gt; $null }; Write-Done &quot;VS Code extension $ext&quot; }
+    }
+}
+
+# ---------------------------------------------------------------------------------------------- feed + template
+if (-not $SkipTemplate) {
+    if (-not $dotnetOk) { throw &#x27;.NET SDK 10 or later is required for the template. Open a new PowerShell window and run this script again.&#x27; }
+
+    Write-Step &quot;GitHub Packages feed &#x27;$FeedName&#x27;&quot;
+    Write-Host &#x27;   You need: access to github.com/syyok-mohammad/platform-template (ask the owner to add you as a collaborator)&#x27;
+    Write-Host &#x27;   and a classic token with read:packages: GitHub &gt; Settings &gt; Developer settings &gt; Personal access tokens &gt; Tokens (classic).&#x27;
+    $sources = (&amp; dotnet nuget list source) -join &quot;`n&quot;
+    $feedExists = $sources -match [regex]::Escape($FeedUrl)
+    if (-not $GitHubUser) { $GitHubUser = Read-Host &#x27;GitHub user name&#x27; }
+    $secure = Read-Host &#x27;GitHub token (classic, read:packages) - input hidden&#x27; -AsSecureString
+    $token = ConvertTo-PlainText $secure
+    if (-not $GitHubUser -or -not $token) { throw &#x27;GitHub user and token are required for the feed (or run with -SkipTemplate).&#x27; }
+    if ($feedExists) {
+        Invoke-Action &quot;dotnet nuget update source $FeedName&quot; {
+            &amp; dotnet nuget update source $FeedName --source $FeedUrl --username $GitHubUser --password $token | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw &#x27;Could not update the feed.&#x27; }
+        }
+        Write-Done &quot;Feed $FeedName updated (new credentials)&quot;
+    } else {
+        Invoke-Action &quot;dotnet nuget add source $FeedUrl --name $FeedName&quot; {
+            &amp; dotnet nuget add source $FeedUrl --name $FeedName --username $GitHubUser --password $token | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw &#x27;Could not add the feed.&#x27; }
+        }
+        Write-Done &quot;Feed $FeedName added (token stored encrypted for your Windows user)&quot;
+    }
+    $token = $null
+    Add-Result &#x27;GitHub Packages feed&#x27; &#x27;configured&#x27;
+
+    Write-Step &quot;Template $TemplatePackage&quot;
+    Invoke-Action &quot;dotnet new install $TemplatePackage --force&quot; {
+        &amp; dotnet new install $TemplatePackage --force
+        if ($LASTEXITCODE -ne 0) {
+            throw &quot;Install failed. 401/403: token wrong, expired, missing read:packages or not SSO-authorized. 404/not found: you have no access to the repository yet.&quot;
+        }
+    }
+    if (-not $DryRun) { &amp; dotnet new list platform-starter }
+    Write-Done &#x27;Template installed: dotnet new platform-starter --help&#x27;
+    Add-Result &#x27;Template platform-starter&#x27; &#x27;installed&#x27;
+}
+
+# ---------------------------------------------------------------------------------------------- summary
+Write-Step &#x27;Summary&#x27;
+$Results | Format-Table -AutoSize | Out-String | Write-Host
+Write-Host &#x27;Next:&#x27; -ForegroundColor Cyan
+Write-Host &#x27;  mkdir C:\src; cd C:\src&#x27;
+Write-Host &#x27;  dotnet new platform-starter -n Acme.Demo -o demo&#x27;
+Write-Host &#x27;  cd demo\backend;          dotnet tool restore; dotnet run --project src/Hosts/Acme.Demo.Api&#x27;
+Write-Host &#x27;  cd demo\frontend\portal;  npm ci; npm start          (second window)  -&gt;  http://localhost:4200&#x27;
+if ($WithDocker) { Write-Warn2 &#x27;Docker Desktop: restart Windows, start Docker Desktop once and accept its terms.&#x27; }
+</code></pre>
+</details>
+<h2 id="machine">4. Set up the machine</h2>
+<div class="callout ok">On Windows the <a href="#windows">PowerShell setup script</a> does everything in this section for you. Use this section to
+understand it, to install by hand, or for macOS and Linux.</div>
 <p>Commands are for <strong>Windows 11</strong> in PowerShell (Windows Terminal, as your normal user; an administrator terminal only where noted).
 macOS and Linux: see <a href="#other-os">other operating systems</a>.</p>
 <h3>Tools</h3>
@@ -144,14 +496,18 @@ ollama --version     # optional</code></pre>
 <h3 id="other-os">Other operating systems</h3>
 <table><tr><th></th><th>macOS (Homebrew)</th><th>Ubuntu / Debian</th></tr><tr><td>.NET 10</td><td><code>brew install --cask dotnet-sdk</code></td><td><code>sudo apt install dotnet-sdk-10.0</code> (Microsoft feed if missing)</td></tr><tr><td>Node LTS</td><td><code>brew install node@22</code></td><td><code>nvm install 22</code></td></tr><tr><td>Docker</td><td>Docker Desktop or Colima</td><td><code>sudo apt install docker.io docker-compose-v2</code></td></tr><tr><td>Ollama</td><td><code>brew install ollama</code></td><td><code>curl -fsSL https://ollama.com/install.sh | sh</code></td></tr><tr><td>Module script</td><td>PowerShell 7: <code>brew install powershell</code>, then <code>pwsh tools/new-module.ps1</code></td><td><code>sudo snap install powershell --classic</code></td></tr></table>
 <p class="muted">SQL Server images are x64 only: on Apple Silicon use PostgreSQL or Rosetta emulation in Docker Desktop.</p>
-<h2 id="install">3. Install the template</h2>
+<h2 id="install">5. Install the template</h2>
 <p>The template is published as the NuGet template package <strong>Platform.Starter.Templates</strong> on GitHub Packages
-(source: <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a>).</p>
+(source: <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a>).
+The repository and the package are <strong>private</strong>: you need to be a collaborator (ask the owner; accept the invitation) before anything below works.
+On Windows, <a href="#windows">setup-windows.ps1</a> does steps 1–2 for you after you create the token.</p>
 <h3>1. Create a GitHub token (once)</h3>
 <ol class="steps">
 <li>GitHub → <em>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</em>.</li>
-<li>Scope <code>read:packages</code> (add <code>repo</code> if the repository is private). Set an expiry; if your organization uses SSO, click <em>Configure SSO → Authorize</em>.</li>
-<li>Copy the token. GitHub Packages needs it even to read; treat it like a password.</li>
+<li>Tick only <code>read:packages</code>, set an expiry; if your organization uses SSO, click <em>Configure SSO → Authorize</em> next to the token.</li>
+<li>Copy the token (shown once) and treat it like a password. If installing later fails with <em>403</em> although you are a collaborator,
+create the token again with <code>repo</code> in addition to <code>read:packages</code>.</li>
+<li><span class="muted">Use a <strong>classic</strong> token: fine-grained tokens are not supported by the NuGet registry of GitHub Packages.</span></li>
 </ol>
 <h3>2. Add the feed and install</h3>
 <pre><code>dotnet nuget add source https://nuget.pkg.github.com/syyok-mohammad/index.json `
@@ -161,12 +517,13 @@ ollama --version     # optional</code></pre>
 dotnet new install Platform.Starter.Templates
 dotnet new list platform-starter
 dotnet new platform-starter --help</code></pre>
-<table><tr><th>Task</th><th>Command</th></tr><tr><td>Install a specific version</td><td><code>dotnet new install Platform.Starter.Templates::1.2.0</code></td></tr><tr><td>Check for / apply updates</td><td><code>dotnet new update --check-only</code> · <code>dotnet new update</code></td></tr><tr><td>List installed templates</td><td><code>dotnet new uninstall</code> (without an argument)</td></tr><tr><td>Remove</td><td><code>dotnet new uninstall Platform.Starter.Templates</code></td></tr><tr><td>Token expired / 401</td><td><code>dotnet nuget update source platform-template --username &lt;user&gt; --password &lt;new token&gt;</code></td></tr></table>
-<h3>Alternative: install from source</h3>
-<p>Without a token or feed access (for example to try a branch):</p>
+<table><tr><th>Task</th><th>Command</th></tr><tr><td>Install a specific version</td><td><code>dotnet new install Platform.Starter.Templates::1.2.0</code></td></tr><tr><td>Check for / apply updates</td><td><code>dotnet new update --check-only</code> · <code>dotnet new update</code></td></tr><tr><td>List installed templates</td><td><code>dotnet new uninstall</code> (without an argument)</td></tr><tr><td>Remove</td><td><code>dotnet new uninstall Platform.Starter.Templates</code></td></tr><tr><td>Token expired / 401</td><td><code>dotnet nuget update source platform-template --username &lt;user&gt; --password &lt;new token&gt;</code></td></tr><tr><td>Feed already added (<em>name already exists</em>)</td><td>use <code>dotnet nuget update source platform-template …</code>; check with <code>dotnet nuget list source</code></td></tr><tr><td>Releases and versions</td><td><a href="https://github.com/syyok-mohammad/platform-template/pkgs/nuget/Platform.Starter.Templates">package page</a> · <a href="https://github.com/syyok-mohammad/platform-template/actions">workflow runs</a></td></tr></table>
+<h3 id="install-source">Alternative: install from source</h3>
+<p>Useful to try a branch or when the feed is not reachable. You still need access to the private repository; the first <code>git clone</code> opens
+the browser to sign in (Git Credential Manager) and remembers you. Update with <code>git pull</code> and the install command again with <code>--force</code>.</p>
 <pre><code>git clone https://github.com/syyok-mohammad/platform-template.git
 dotnet new install .\platform-template            # keep the folder: the install points to it</code></pre>
-<h2 id="options">4. All template options</h2>
+<h2 id="options">6. All template options</h2>
 <p>Options are chosen once, when the project is created. Options that <em>remove code</em> (<code>--iauth false</code>, <code>--ai false</code>,
 one database, <code>--frontend false</code>) are hard to undo; options that only set a <em>default value</em> can be changed later in configuration.</p>
 <h3>Standard <code>dotnet new</code> options</h3>
@@ -175,7 +532,7 @@ one database, <code>--frontend false</code>) are hard to undo; options that only
 <table><tr><th>Option</th><th>Values (default <strong>bold</strong>)</th><th>What it changes in the generated project</th><th>Change later?</th></tr><tr><td><code>--database</code>, <code>-db</code></td><td><strong>Both</strong> · SqlServer · PostgreSql</td><td>Keeps the <code>*.Migrations.SqlServer</code> and/or <code>*.Migrations.PostgreSql</code> projects (and their solution entries, Api references, docker-compose service, <code>deploy/sql</code> folder, provider adapter code). Sets <code>Database:Provider</code> (Both → SqlServer).</td><td>Provider at run time: yes (among kept engines). Adding an engine later: create its migrations projects by hand.</td></tr><tr><td><code>--iauth</code></td><td><strong>true</strong> · false</td><td>false removes <code>src/Integrations/*.Iauth</code>, <code>packages/vendored</code>, the vendored NuGet source, iauth tests, <code>InternalAuthClient</code> and <code>Identity:Iauth</code> settings, and sets <code>Identity:DefaultProvider</code> to <code>local</code>.</td><td>Off at run time: <code>Identity:Iauth:Enabled=false</code>. Adding back: copy from a fresh project.</td></tr><tr><td><code>--iauth-otp</code></td><td><strong>Server</strong> · Required · Disabled</td><td>Sets <code>Identity:Iauth:Otp</code>. Server = follow iauth's <em>RequireOtp</em> for the client; Required = always ask for the e-mail code; Disabled = never (iauth must also have RequireOtp=false for the client).</td><td>Yes, setting.</td></tr><tr><td><code>--local-accounts</code></td><td><strong>true</strong> · false</td><td>Sets <code>Identity:Local:Enabled</code>. Code stays (always on when <code>--iauth false</code>, otherwise nobody could sign in).</td><td>Yes, setting.</td></tr><tr><td><code>--totp</code></td><td><strong>true</strong> · false</td><td>Sets <code>Identity:Local:TwoFactor:Enabled</code> (authenticator-app second factor for local accounts). Code stays.</td><td>Yes, setting.</td></tr><tr><td><code>--ai</code></td><td><strong>true</strong> · false</td><td>false removes <code>BuildingBlocks.AI</code>, the Assistant module, its tests and the <code>Llm</code> settings and the Ollama container. The portal hides the assistant page.</td><td>Off at run time: <code>Llm:Enabled=false</code>. Adding back: copy from a fresh project.</td></tr><tr><td><code>--frontend</code></td><td><strong>true</strong> · false</td><td>false removes <code>frontend/</code> and the frontend CI job (API-only services).</td><td>Copy <code>frontend/</code> from a fresh project with the same name.</td></tr></table>
 <h3>Recipes</h3>
 <table><tr><th>Scenario</th><th>Command</th></tr><tr><td>Everything (AD sign-in, both engines, AI, portal)</td><td><code>dotnet new platform-starter -n Saso.Inventory -o inventory</code></td></tr><tr><td>SQL Server shop, OTP always</td><td><code>dotnet new platform-starter -n Saso.Contracts -o contracts -db SqlServer --iauth-otp Required</code></td></tr><tr><td>PostgreSQL, AD sign-in without OTP, no AI</td><td><code>dotnet new platform-starter -n Saso.Survey -o survey -db PostgreSql --iauth-otp Disabled --ai false</code></td></tr><tr><td>Small team tool: local users only, no TOTP, no AI</td><td><code>dotnet new platform-starter -n Saso.Rota -o rota -db PostgreSql --iauth false --totp false --ai false</code></td></tr><tr><td>AD only (no local accounts in the sign-in page)</td><td><code>dotnet new platform-starter -n Saso.Hub -o hub --local-accounts false</code> (break-glass admin: <code>create-admin</code> command)</td></tr><tr><td>API-only service</td><td><code>dotnet new platform-starter -n Saso.Sync -o sync --frontend false --ai false</code></td></tr><tr><td>See the result first</td><td>add <code>--dry-run</code> to any of the above</td></tr></table>
-<h2 id="create">5. Create the project</h2>
+<h2 id="create">7. Create the project</h2>
 <pre><code>cd C:\Users\&lt;you&gt;\source\repos
 dotnet new platform-starter -n Saso.Inventory -o inventory
 cd inventory
@@ -201,7 +558,7 @@ git commit -m &quot;Create from platform-starter&quot;</code></pre>
 ├─ deploy/                       docker-compose.yml, sql/
 ├─ tools/new-module.ps1
 └─ .github/workflows/ci.yml</code></pre>
-<h2 id="try">6. Run it the first time</h2>
+<h2 id="try">8. Run it the first time</h2>
 <p>No database, iauth or model is needed: Development uses an in-memory database, the iauth mock and a fake model.</p>
 <ol class="steps">
 <li><strong>Backend</strong> (terminal 1)
@@ -229,12 +586,12 @@ cd frontend/portal;  npm test</code></pre></li>
 <li><strong>Hot reload</strong>: <code>dotnet watch --project src/Hosts/Saso.Inventory.Api</code>; the portal reloads by itself.</li>
 <li><strong>API exploration</strong>: <code>http://localhost:5080/openapi/v1.json</code> (Development) in Postman, Bruno or an <code>.http</code> file.</li>
 </ul>
-<h2 id="after-create">7. First hour on a new project</h2>
+<h2 id="after-create">9. First hour on a new project</h2>
 <table><tr><th>#</th><th>Task</th><th>Where</th></tr><tr><td>1</td><td>Product name, browser title, logo</td><td><code>frontend/portal/src/environments/environment.ts</code> (<code>productName</code>), <code>src/index.html</code>, <code>public/favicon.svg</code></td></tr><tr><td>2</td><td>Brand colours</td><td><code>src/app/core/theme/preset.ts</code>, <code>src/styles/_tokens.scss</code></td></tr><tr><td>3</td><td>iauth client (if used)</td><td>register a client with the iauth team; set <code>InternalAuthClient:ClientId</code> and <code>Identity:Iauth:ClientId</code></td></tr><tr><td>4</td><td>First administrators</td><td><code>Identity:SeedRoles</code>, e.g. <code>{ "first.admin": [ "PlatformAdmin" ] }</code></td></tr><tr><td>5</td><td>Describe the product and plan</td><td><code>docs/session-context/RESUME_HERE.md</code>, <code>docs/implementation-plan/</code></td></tr><tr><td>6</td><td>Push and enable CI</td><td><code>.github/workflows/ci.yml</code> (or the same steps in Azure DevOps)</td></tr><tr><td>7</td><td>Read the rules once</td><td><code>docs/architecture/index.html</code>: Must / must not, API design rules, AI rules</td></tr></table>
 <div class="callout">Keep the <strong>Sample</strong> module as the reference until your first real module works, then remove it: its folder, solution entries,
 Api project references, <code>new SampleModule()</code> in <code>Program.cs</code>, <code>Modules:sample</code>, portal <code>features/sample</code>,
 its routes and menu entries, and the <code>requests.*</code>, <code>form.*</code>, <code>charts.*</code> translations.</div>
-<h2 id="settings">8. All run-time settings</h2>
+<h2 id="settings">10. All run-time settings</h2>
 <p>Every setting of the API, with its default and when to change it. Section names are JSON paths in <code>appsettings.json</code>; as environment
 variables use <code>__</code> instead of <code>:</code> (<code>Identity__Local__Enabled=false</code>). Items marked with a template option exist only
 when that option was on.</p>
@@ -265,8 +622,8 @@ when that option was on.</p>
 <table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>src/environments/environment.ts</code> → <code>apiBase</code></td><td><code>/api/v1</code></td><td>API prefix (relative: served behind the same host, or proxied in dev).</td></tr><tr><td><code>environment.ts</code> → <code>productName</code></td><td><code>&lt;Name&gt;</code></td><td>Name in the sign-in page and top bar.</td></tr><tr><td><code>proxy.conf.json</code></td><td><code>/api → http://localhost:5080</code></td><td>Dev proxy for <code>npm start</code>.</td></tr><tr><td><code>public/i18n/en.json</code>, <code>ar.json</code></td><td>—</td><td>All UI texts and error-code messages.</td></tr><tr><td><code>core/theme/preset.ts</code>, <code>styles/_tokens.scss</code></td><td>Aura, blue</td><td>Brand colours, fonts, radius.</td></tr><tr><td><code>core/navigation/workspaces.ts</code></td><td>sample menu</td><td>Menu items with permission and module filters.</td></tr></table>
 <p>The portal learns at run time which features are on from <code>GET /api/v1/platform/features</code> (sign-in options, TOTP, AI, modules),
 so switching a setting on the server is enough.</p>
-<h2 id="how-to-set">9. How to set options</h2>
-<table><tr><th>Where</th><th>Use for</th><th>Example</th></tr><tr><td><code>appsettings.json</code></td><td>Defaults for every environment (committed, no secrets)</td><td><code>"Identity": {{ "Local": {{ "MinimumLength": 14 }} }}</code></td></tr><tr><td><code>appsettings.Development.json</code></td><td>Developer defaults (committed)</td><td>InMemory, Mock iauth, Fake LLM</td></tr><tr><td><code>appsettings.&lt;Environment&gt;.json</code></td><td>Non-secret settings of Test/Staging/Production</td><td><code>Database:Provider</code>, <code>Cors:Origins</code></td></tr><tr><td>User secrets (developer machine)</td><td>Your local connection strings, Remote iauth, Local LLM</td><td><code>dotnet user-secrets set "Llm:Provider" "Local"</code></td></tr><tr><td>Environment variables</td><td>Servers, containers, CI; secrets from the vault</td><td><code>Identity__Tokens__SigningKey</code>, <code>ConnectionStrings__Default</code>, <code>IAUTH_CLIENT_SECRET</code></td></tr><tr><td>Command line</td><td>One-off runs</td><td><code>dotnet run --project src/Hosts/X.Api -- --Database:Provider=PostgreSql</code></td></tr></table>
+<h2 id="how-to-set">11. How to set options</h2>
+<table><tr><th>Where</th><th>Use for</th><th>Example</th></tr><tr><td><code>appsettings.json</code></td><td>Defaults for every environment (committed, no secrets)</td><td><code>"Identity": { "Local": { "MinimumLength": 14 } }</code></td></tr><tr><td><code>appsettings.Development.json</code></td><td>Developer defaults (committed)</td><td>InMemory, Mock iauth, Fake LLM</td></tr><tr><td><code>appsettings.&lt;Environment&gt;.json</code></td><td>Non-secret settings of Test/Staging/Production</td><td><code>Database:Provider</code>, <code>Cors:Origins</code></td></tr><tr><td>User secrets (developer machine)</td><td>Your local connection strings, Remote iauth, Local LLM</td><td><code>dotnet user-secrets set "Llm:Provider" "Local"</code></td></tr><tr><td>Environment variables</td><td>Servers, containers, CI; secrets from the vault</td><td><code>Identity__Tokens__SigningKey</code>, <code>ConnectionStrings__Default</code>, <code>IAUTH_CLIENT_SECRET</code></td></tr><tr><td>Command line</td><td>One-off runs</td><td><code>dotnet run --project src/Hosts/X.Api -- --Database:Provider=PostgreSql</code></td></tr></table>
 <p>Later rows override earlier ones. Check what you set locally: <code>dotnet user-secrets list</code> (in the Api project folder).</p>
 <h3>Common switches, ready to paste</h3>
 <pre><code>cd backend/src/Hosts/Saso.Inventory.Api
@@ -296,7 +653,7 @@ dotnet user-secrets set &quot;Llm:Enabled&quot; &quot;false&quot;
 dotnet user-secrets set &quot;Llm:Provider&quot; &quot;Local&quot;</code></pre>
 <div class="callout warn">Production values (signing key, connection string, iauth secret) never go into a committed file. Use the vault or environment variables;
 see <code>docs/SECURITY_CONSIDERATIONS.md</code> of the project.</div>
-<h2 id="feature">10. Build a feature end to end</h2>
+<h2 id="feature">12. Build a feature end to end</h2>
 <p>Example: an <strong>Inventory</strong> module with <strong>assets</strong>. The same steps apply to any feature.</p>
 <h3>1. Generate the module</h3>
 <pre><code>./tools/new-module.ps1 -Name Inventory              # -NoMigrations: skip creating migrations</code></pre>
@@ -527,7 +884,7 @@ cd frontend/portal;  npx ng build; npm test</code></pre>
 <li>Sign in as <code>dev.user</code> (Member) and as a user without the permission: menu and API behave correctly.</li>
 <li>Update <code>docs/error-codes.md</code>; add a guide in <code>docs/guides</code>; write an ADR if you decided something.</li>
 </ul>
-<h2 id="services">11. Real database, LLM and iauth</h2>
+<h2 id="services">13. Real database, LLM and iauth</h2>
 <p>Switch one service at a time, with user secrets of the Api project.</p>
 <pre><code>cd backend/src/Hosts/Saso.Inventory.Api
 
@@ -553,7 +910,7 @@ $env:IAUTH_CLIENT_SECRET = &quot;&lt;secret from the iauth team&gt;&quot;   # cu
 cd ../../..
 dotnet run --project src/Hosts/Saso.Inventory.Api -- migrate
 dotnet run --project src/Hosts/Saso.Inventory.Api -- create-admin --user ops.admin</code></pre>
-<h2 id="daily">12. Daily workflow</h2>
+<h2 id="daily">14. Daily workflow</h2>
 <ol class="steps">
 <li><strong>Start</strong>: <code>git pull --rebase</code>; read <code>docs/session-context/TEAM_SYNC.md</code>; claim your task.</li>
 <li><strong>Branch</strong>: <code>git switch -c feature/inventory-assets</code></li>
@@ -570,7 +927,7 @@ and the review checklist at the end of <code>docs/architecture/index.html</code>
 <li>NuGet: change versions only in <code>backend/Directory.Packages.props</code>; check the licence first (ADR 0007).</li>
 <li>npm: <code>npm install &lt;pkg&gt;@&lt;version&gt;</code> in <code>frontend/portal</code>, commit <code>package-lock.json</code>; Angular upgrades with <code>npx ng update</code>.</li>
 </ul>
-<h2 id="join">13. Join an existing project</h2>
+<h2 id="join">15. Join an existing project</h2>
 <p>Someone else created the project. You need the machine set up (<a href="#machine">section 2</a>), not the template.</p>
 <pre><code>git clone &lt;project-repository-url&gt; inventory
 cd inventory/backend
@@ -587,7 +944,7 @@ npm start</code></pre>
 <li>Read <code>docs/session-context/README.md</code> and <code>AGENTS.md</code> before the first change.</li>
 <li>The project's own <code>docs/SETUP_GUIDE.html</code> is the reference for running it.</li>
 </ul>
-<h2 id="updates">14. When the template improves</h2>
+<h2 id="updates">16. When the template improves</h2>
 <p>A project does not follow the template automatically; it is your code from the first commit. To bring an improvement over:</p>
 <ol class="steps">
 <li>Update the template: <code>dotnet new update</code>.</li>
@@ -596,7 +953,7 @@ npm start</code></pre>
 <li>Compare (<code>git diff --no-index</code>, WinMerge) the parts you care about, copy the changes, run the tests.</li>
 <li>Note it in <code>docs/session-context/RESUME_HERE.md</code>.</li>
 </ol>
-<h2 id="maintain">15. Maintain the template</h2>
+<h2 id="maintain">17. Maintain the template</h2>
 <p>The template folder is a buildable solution named <code>Skeleton</code>. Change it like any project, then check the variants.</p>
 <table><tr><th>Mechanism</th><th>How it works</th></tr><tr><td>Renaming</td><td><code>sourceName: Skeleton</code>: <code>Skeleton</code> and <code>skeleton</code> are replaced everywhere. Avoid third-party identifiers containing the word (e.g. PrimeNG <code>SkeletonModule</code>).</td></tr><tr><td>Options</td><td><code>.template.config/template.json</code> (symbols) and <code>dotnetcli.host.json</code> (CLI names such as <code>--iauth-otp</code>).</td></tr><tr><td>Conditional code</td><td>C# / JSON: <code>//#if (UseIauth)</code> … <code>//#endif</code>; XML (csproj, slnx, nuget.config): <code>&lt;!--#if (UseAi) --&gt;</code>; YAML: <code>#if (UseSqlServer)</code>. Symbols: <code>UseSqlServer</code>, <code>UsePostgreSql</code>, <code>UseIauth</code>, <code>UseAi</code>, <code>frontend</code>.</td></tr><tr><td>Values in JSON</td><td>Markers keep the template JSON valid: <code>"SqlServer" /*db-provider*/</code>, <code>"iauth" /*default-provider*/</code>, <code>"Server" /*iauth-otp*/</code>, <code>true /*local-accounts*/</code>, <code>true /*totp*/</code>.</td></tr><tr><td>Removing files</td><td><code>sources[0].modifiers</code>: exclude folders per option; <code>exclude</code>: build output, <code>node_modules</code>, <code>TEMPLATE.md</code>, this guide, <code>pack/</code>, the publish workflow.</td></tr></table>
 <h3>Release</h3>
@@ -619,7 +976,7 @@ dotnet new platform-starter -n Try.Min -o $env:TEMP\try-min -db PostgreSql --iau
 cd $env:TEMP\try-full\backend; dotnet test Try.Full.slnx
 cd $env:TEMP\try-full;          ./tools/new-module.ps1 -Name Demo; cd frontend/portal; npm ci; npx ng build</code></pre>
 
-<h2 id="trouble">16. Troubleshooting</h2><table><tr><th>Symptom</th><th>Fix</th></tr><tr><td><code>No templates or subcommands found matching: 'platform-starter'</code></td><td>Install it: <code>dotnet new install Platform.Starter.Templates</code> (feed added? see <a href="#install">Install</a>); check <code>dotnet new list platform-starter</code>.</td></tr><tr><td><code>dotnet</code> / <code>node</code> not recognized</td><td>Reopen the terminal; check <code>where.exe dotnet</code>; reinstall.</td></tr><tr><td>Wrong .NET SDK version used</td><td><code>dotnet --list-sdks</code>; remove a <code>global.json</code> pinning an older SDK in a parent folder.</td></tr><tr><td><code>npm.ps1 cannot be loaded</code></td><td><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td></tr><tr><td><code>401 Unauthorized</code> / package not found on install</td><td>Token missing, expired, without <code>read:packages</code>, or not SSO-authorized: <code>dotnet nuget update source platform-template --password &lt;new token&gt;</code>.</td></tr><tr><td>Restore fails for <code>SASO.InternalAuth.*</code></td><td>Restore from <code>backend/</code> so its <code>nuget.config</code> is used.</td></tr><tr><td>NuGet / npm time out</td><td>Proxy or mirror settings (<a href="#machine">machine setup</a>).</td></tr><tr><td>Filename too long</td><td>Long paths in Git and Windows; keep repos in a short path such as <code>C:\src</code>.</td></tr><tr><td>Build fails on a warning</td><td>By design: fix it, do not suppress it.</td></tr><tr><td>API stops: <code>Unsafe configuration: …</code></td><td>Dev settings outside Development: set <code>ASPNETCORE_ENVIRONMENT=Development</code> locally, or fix the listed setting.</td></tr><tr><td>Port 5080 / 4200 in use</td><td><code>Get-NetTCPConnection -LocalPort 5080</code>; or change <code>launchSettings.json</code>, <code>ng serve --port</code> and <code>proxy.conf.json</code>.</td></tr><tr><td>Portal: "The server cannot be reached"</td><td>Backend not running on 5080.</td></tr><tr><td>CORS error in the browser</td><td>Add your portal origin to <code>Cors:Origins</code>.</td></tr><tr><td><code>admin</code> cannot sign in</td><td>Seeded only in Development with local accounts on and no local account yet; otherwise <code>-- create-admin --user admin2</code>.</td></tr><tr><td>TOTP codes rejected</td><td>Sync PC and phone clocks; use a recovery code.</td></tr><tr><td>TOTP lost after moving the project</td><td>Keep the Data Protection keys (<code>data/keys</code> or <code>DataProtection:KeysPath</code>).</td></tr><tr><td>SQL Server container exits</td><td>Give Docker ≥ 2 GB RAM; strong <code>MSSQL_SA_PASSWORD</code>; <code>docker compose logs sqlserver</code>.</td></tr><tr><td>"The AI model is not available"</td><td><code>ollama list</code> shows the model? <code>Llm:Provider=Local</code>? Ollama on 11434? Slow CPU: raise <code>Llm:AttemptTimeoutSeconds</code>.</td></tr><tr><td>API refuses to start: LLM host not on-prem</td><td>Add the host to <code>Llm:OnPremHosts</code> (cloud hosts are never allowed).</td></tr><tr><td><code>new-module.ps1</code>: already exists</td><td>Choose another name, or delete the half-created folder and its solution entries.</td></tr><tr><td><code>dotnet ef</code> not found</td><td><code>dotnet tool restore</code> in <code>backend/</code>.</td></tr><tr><td>400 <code>common.invalid_sort</code></td><td>The sort field is not in the endpoint's whitelist.</td></tr></table><h2 id="cheat">17. Cheat sheet</h2><pre><code># template
+<h2 id="trouble">18. Troubleshooting</h2><table><tr><th>Symptom</th><th>Fix</th></tr><tr><td><code>No templates or subcommands found matching: 'platform-starter'</code></td><td>Install it: <code>dotnet new install Platform.Starter.Templates</code> (feed added? see <a href="#install">Install</a>); check <code>dotnet new list platform-starter</code>.</td></tr><tr><td><code>dotnet</code> / <code>node</code> not recognized</td><td>Reopen the terminal; check <code>where.exe dotnet</code>; reinstall.</td></tr><tr><td>Wrong .NET SDK version used</td><td><code>dotnet --list-sdks</code>; remove a <code>global.json</code> pinning an older SDK in a parent folder.</td></tr><tr><td><code>npm.ps1 cannot be loaded</code></td><td><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td></tr><tr><td>Install says <em>not found</em> / 404, or <code>git clone</code> says <em>Repository not found</em></td><td>The repository is private: you are not a collaborator yet, or the invitation is not accepted, or you are signed in with another GitHub account (Windows: <em>Credential Manager → Windows Credentials → git:https://github.com</em> → remove, then clone again).</td></tr><tr><td><code>setup-windows.ps1 cannot be loaded</code> / <em>not digitally signed</em></td><td>Run it with <code>powershell -NoProfile -ExecutionPolicy Bypass -File .\setup-windows.ps1</code>, or <code>Unblock-File .\setup-windows.ps1</code> after downloading.</td></tr><tr><td><code>winget</code> is not recognized</td><td>Install <em>App Installer</em> from the Microsoft Store (or ask IT), or install the tools by hand (<a href="#machine">machine setup</a>).</td></tr><tr><td><code>401 Unauthorized</code> / package not found on install</td><td>Token missing, expired, without <code>read:packages</code>, or not SSO-authorized: <code>dotnet nuget update source platform-template --password &lt;new token&gt;</code>.</td></tr><tr><td>Restore fails for <code>SASO.InternalAuth.*</code></td><td>Restore from <code>backend/</code> so its <code>nuget.config</code> is used.</td></tr><tr><td>NuGet / npm time out</td><td>Proxy or mirror settings (<a href="#machine">machine setup</a>).</td></tr><tr><td>Filename too long</td><td>Long paths in Git and Windows; keep repos in a short path such as <code>C:\src</code>.</td></tr><tr><td>Build fails on a warning</td><td>By design: fix it, do not suppress it.</td></tr><tr><td>API stops: <code>Unsafe configuration: …</code></td><td>Dev settings outside Development: set <code>ASPNETCORE_ENVIRONMENT=Development</code> locally, or fix the listed setting.</td></tr><tr><td>Port 5080 / 4200 in use</td><td><code>Get-NetTCPConnection -LocalPort 5080</code>; or change <code>launchSettings.json</code>, <code>ng serve --port</code> and <code>proxy.conf.json</code>.</td></tr><tr><td>Portal: "The server cannot be reached"</td><td>Backend not running on 5080.</td></tr><tr><td>CORS error in the browser</td><td>Add your portal origin to <code>Cors:Origins</code>.</td></tr><tr><td><code>admin</code> cannot sign in</td><td>Seeded only in Development with local accounts on and no local account yet; otherwise <code>-- create-admin --user admin2</code>.</td></tr><tr><td>TOTP codes rejected</td><td>Sync PC and phone clocks; use a recovery code.</td></tr><tr><td>TOTP lost after moving the project</td><td>Keep the Data Protection keys (<code>data/keys</code> or <code>DataProtection:KeysPath</code>).</td></tr><tr><td>SQL Server container exits</td><td>Give Docker ≥ 2 GB RAM; strong <code>MSSQL_SA_PASSWORD</code>; <code>docker compose logs sqlserver</code>.</td></tr><tr><td>"The AI model is not available"</td><td><code>ollama list</code> shows the model? <code>Llm:Provider=Local</code>? Ollama on 11434? Slow CPU: raise <code>Llm:AttemptTimeoutSeconds</code>.</td></tr><tr><td>API refuses to start: LLM host not on-prem</td><td>Add the host to <code>Llm:OnPremHosts</code> (cloud hosts are never allowed).</td></tr><tr><td><code>new-module.ps1</code>: already exists</td><td>Choose another name, or delete the half-created folder and its solution entries.</td></tr><tr><td><code>dotnet ef</code> not found</td><td><code>dotnet tool restore</code> in <code>backend/</code>.</td></tr><tr><td>400 <code>common.invalid_sort</code></td><td>The sort field is not in the endpoint's whitelist.</td></tr></table><h2 id="cheat">19. Cheat sheet</h2><pre><code># template
 dotnet new install Platform.Starter.Templates     dotnet new update     dotnet new platform-starter --help
 dotnet new platform-starter -n Co.Product -o folder
    [-db Both|SqlServer|PostgreSql] [--iauth true|false] [--iauth-otp Server|Required|Disabled]
@@ -647,5 +1004,18 @@ admin / Change-Me-Dev-2026!  (local + TOTP)        dev.gm | dev.manager | dev.us
 portal http://localhost:4200   api http://localhost:5080/api/v1   health /health/live, /health/ready   openapi /openapi/v1.json</code></pre><p>Project docs: <code>docs/SETUP_GUIDE.html</code> (run) · <code>docs/architecture/index.html</code> (rules) · <code>docs/decisions/</code> · <code>AGENTS.md</code></p>
 </main>
 </div>
+<script>
+document.querySelectorAll('.copybtn').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var text = document.getElementById(button.dataset.target).innerText;
+    var done = function () { button.textContent = 'Copied'; setTimeout(function () { button.textContent = 'Copy'; }, 2000); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); }); } else { fallback(text); done(); }
+  });
+});
+function fallback(text) {
+  var area = document.createElement('textarea'); area.value = text; document.body.appendChild(area); area.select();
+  document.execCommand('copy'); document.body.removeChild(area);
+}
+</script>
 </body>
 </html>

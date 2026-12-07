@@ -17,6 +17,9 @@ permissions:
 
 jobs:
   publish:
+    # Collaborators on a personal-account repository have write access and could start this workflow by hand.
+    # Only the owner may release: anyone else's run (or re-run) is skipped. Tag pushes are limited to the owner by a ruleset.
+    if: github.triggering_actor == github.repository_owner
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -43,7 +43,7 @@ CI workflow, docker-compose, module generator.</div>
 </div>
 <h3>Which part do you need?</h3>
 {rows(['You are…', 'Read'], [
- ['New to the team, new laptop', '<a href="#machine">Set up the machine</a> → <a href="#install">Install the template</a> → <a href="#try">Run it</a>'],
+ ['New to the team, new laptop', '<a href="#quickstart"><strong>New machine: quick path</strong></a> (one page, top to bottom) or the one-script <a href="#windows">Windows setup with PowerShell</a>; details in <a href="#machine">Set up the machine</a> and <a href="#install">Install the template</a>'],
  ['Starting a new platform or tool', '<a href="#options">Choose the options</a> → <a href="#create">Create</a> → <a href="#after-create">First hour</a> → <a href="#feature">Build a feature</a>'],
  ['Configuring an installation', '<a href="#settings">All run-time settings</a> → <a href="#how-to-set">How to set them</a>'],
  ['Joining a project that already exists', '<a href="#machine">Set up the machine</a> → <a href="#join">Join an existing project</a>'],
@@ -53,8 +53,203 @@ CI workflow, docker-compose, module generator.</div>
 first feature end to end about half a day.</div>
 ''')
 
+# =========================================================== quick path
+sec('quickstart', 'New machine: quick path', 'Start', f'''
+<p>Follow these steps in order on a fresh Windows 11 machine. Each step links to the detailed section if something goes wrong.
+When you finish you have the tools, the template, a generated project running in the browser and green tests.</p>
+<div class="callout"><strong>You need:</strong> a GitHub account with access to the private repository, internet access to github.com, nuget.org and
+registry.npmjs.org (or your company mirrors), and permission to install software (or the IT software centre).</div>
+<div class="callout ok"><strong>Fastest:</strong> steps 2–6 are done by one PowerShell script, <code>setup-windows.ps1</code>: see
+<a href="#windows">Windows setup with PowerShell</a>. Do step 1, run the script, then continue at step 7.</div>
+
+<ol class="steps">
+<li><strong>Get access to the repository</strong>. The repository <code>syyok-mohammad/platform-template</code> is <strong>private</strong>: send your GitHub
+user name to the owner, who adds you under <em>Settings → Collaborators → Add people</em>. Accept the invitation from the e-mail or from
+<a href="https://github.com/notifications">github.com/notifications</a>. Without access, installing the template fails with <em>not found</em>.</li>
+
+<li><strong>Install the tools</strong> (normal PowerShell; accept the prompts). <a href="#machine">Details</a>
+{code("""
+winget install --id Microsoft.DotNet.SDK.10 -e
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Git.Git -e
+winget install --id Microsoft.VisualStudioCode -e
+winget install --id Docker.DockerDesktop -e      # optional: real databases, Ollama
+""")}
+Then <strong>close and reopen</strong> the terminal (Docker Desktop also needs a restart of Windows).</li>
+
+<li><strong>One-time settings</strong>
+{code("""
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.org"
+git config --global core.longpaths true
+dotnet dev-certs https --trust
+code --install-extension ms-dotnettools.csdevkit
+code --install-extension angular.ng-template
+""")}</li>
+
+<li><strong>Check the versions</strong>
+{code("""
+dotnet --version     # 10.0.x or later
+node --version       # v22 or later (an LTS version: 22, 24, ...)
+npm --version        # 10.x or later
+git --version
+""")}</li>
+
+<li><strong>Create a GitHub token</strong> for the template feed (GitHub Packages always asks for one):
+GitHub → your picture → <em>Settings → Developer settings → Personal access tokens → <strong>Tokens (classic)</strong> → Generate new token (classic)</em>.
+Tick only <code>read:packages</code>, choose an expiry, generate, and copy the token (it is shown once).
+<span class="muted">Fine-grained tokens do not work with the NuGet registry of GitHub Packages.</span></li>
+
+<li><strong>Add the feed and install the template</strong>
+{code("""
+$ghUser  = Read-Host "GitHub user name"
+$ghToken = Read-Host "GitHub token (classic, read:packages)"
+dotnet nuget add source https://nuget.pkg.github.com/syyok-mohammad/index.json `
+  --name platform-template --username $ghUser --password $ghToken
+dotnet new install Platform.Starter.Templates
+dotnet new list platform-starter                 # shows: platform-starter  [C#]  Web/Platform/...
+""")}
+<span class="muted">The token is stored encrypted for your Windows user in <code>%APPDATA%\\NuGet\\NuGet.Config</code>. No token at hand?
+<a href="#install-source">Install from source</a> instead.</span></li>
+
+<li><strong>Create a project</strong> (choose the options with your lead: <a href="#options">all options</a>)
+{code("""
+mkdir C:\\src; cd C:\\src
+dotnet new platform-starter -n Acme.Demo -o demo
+cd demo
+""")}</li>
+
+<li><strong>Start the backend</strong> (terminal 1)
+{code("""
+cd C:\\src\\demo\\backend
+dotnet tool restore
+dotnet run --project src/Hosts/Acme.Demo.Api      # wait for: Now listening on: http://localhost:5080
+""")}</li>
+
+<li><strong>Start the portal</strong> (terminal 2)
+{code("""
+cd C:\\src\\demo\\frontend\\portal
+npm ci
+npm start                                          # http://localhost:4200
+""")}</li>
+
+<li><strong>Sign in</strong> at <code>http://localhost:4200</code>: <em>Local account</em> <code>admin</code> / <code>Change-Me-Dev-2026!</code> (scan the QR code with an
+authenticator app), or <em>Organization account</em> <code>dev.gm</code>, any password, OTP <code>123456</code>. Open Requests, Dashboard and the AI assistant;
+switch to العربية and dark mode.</li>
+
+<li><strong>Run the tests</strong> (stop the backend first or use a third terminal)
+{code("""
+cd C:\\src\\demo\\backend;           dotnet test Acme.Demo.slnx
+cd C:\\src\\demo\\frontend\\portal;   npm test
+""")}</li>
+
+<li><strong>Read the rules</strong> of the generated project once: <code>AGENTS.md</code>, then <code>docs/architecture/index.html</code>
+(must / must-not, API rules, AI rules) and <code>docs/SETUP_GUIDE.html</code>.</li>
+</ol>
+
+<h3>Done when</h3>
+{rows(['Check', 'Expected'], [
+ ['<code>dotnet new list platform-starter</code>', 'one line, template <code>platform-starter</code>'],
+ ['<code>dotnet build</code> in <code>backend</code>', '<code>0 Warning(s)</code>, <code>0 Error(s)</code>'],
+ ['<code>http://localhost:5080/health/live</code>', '<code>{"status":"live"}</code>'],
+ ['<code>http://localhost:4200</code>', 'sign-in page; after sign-in the home page with the menu'],
+ ['<code>dotnet test</code> / <code>npm test</code>', 'all tests passed'],
+])}
+<p>Next: <a href="#after-create">First hour on a new project</a> (if you start a real product) or <a href="#feature">Build a feature end to end</a> (to learn the patterns).
+Joining an existing project instead? Skip steps 7–11 and follow <a href="#join">Join an existing project</a>.</p>
+''')
+
+# =========================================================== windows powershell
+ps_script = (root / 'setup-windows.ps1').read_text(encoding='utf-8')
+sec('windows', 'Windows setup with PowerShell', 'Machine', f"""
+<p><code>setup-windows.ps1</code> prepares a Windows 10/11 machine in one run: tools, settings, the GitHub Packages feed and the template.
+It works in the built-in <strong>Windows PowerShell 5.1</strong> and in PowerShell 7, skips anything already done, and can be run again at any time
+(for example with a new token).</p>
+
+<h3>1. Get access</h3>
+<p>The repository is <strong>private</strong>. Ask the owner to add your GitHub user as a collaborator, accept the invitation, and create a classic token with
+<code>read:packages</code> (<a href="#quickstart">quick path</a> steps 1 and 5). The script asks for the token; it is not shown on screen and is stored
+encrypted for your Windows user only.</p>
+
+<h3>2. Get the script</h3>
+{rows(['Way', 'How'], [
+ ['Copy it from this guide', 'Open <a href="#ps-script-listing">the script listing</a> below → <em>Copy</em> → paste into Notepad → <em>Save as</em> <code>C:\\src\\setup-windows.ps1</code> (Save as type: <em>All files</em>). The script is plain ASCII, so any encoding works.'],
+ ['Download from GitHub', 'Signed in to GitHub, open the repository → <code>setup-windows.ps1</code> → <em>Download raw file</em>, then in PowerShell: <code>Unblock-File $HOME\\Downloads\\setup-windows.ps1</code>'],
+ ['Clone the repository', 'If Git is already installed: <code>git clone https://github.com/syyok-mohammad/platform-template.git</code> (Git Credential Manager opens the browser to sign in the first time). The script is in the root folder.'],
+])}
+
+<h3>3. Run it</h3>
+<p>Open <strong>Windows Terminal</strong> or <strong>PowerShell</strong> as your normal user (not "Run as administrator"; the script asks for elevation
+only once, for Windows long paths).</p>
+{code("""
+cd C:\\src
+# preview: shows what would be installed or changed, changes nothing
+powershell -NoProfile -ExecutionPolicy Bypass -File .\\setup-windows.ps1 -DryRun -SkipTemplate
+
+# run it (add -WithDocker / -WithOllama / -WithPwsh if you want those too)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\\setup-windows.ps1 -WithDocker
+""")}
+<div class="callout warn">If the script installed tools and then reports <em>dotnet not found</em>, open a <strong>new</strong> PowerShell window and run it again:
+Windows only adds new programs to <code>PATH</code> for new windows. Everything already done is skipped.</div>
+
+<h3>Parameters</h3>
+{rows(['Parameter', 'Effect'], [
+ ['<code>-DryRun</code>', 'Print what would be done; change nothing. Combine with <code>-SkipTemplate</code> to avoid the token prompt.'],
+ ['<code>-WithDocker</code>', 'Also install Docker Desktop (restart Windows afterwards, then start Docker Desktop once).'],
+ ['<code>-WithOllama</code>', 'Also install Ollama (local LLM).'],
+ ['<code>-WithPwsh</code>', 'Also install PowerShell 7.'],
+ ['<code>-SkipTools</code>', 'Do not install tools; only settings, feed and template.'],
+ ['<code>-SkipTemplate</code>', 'Only tools and settings; no GitHub token needed.'],
+ ['<code>-GitHubUser &lt;name&gt;</code>', 'Use this GitHub user name instead of asking.'],
+])}
+
+<h3>What it does</h3>
+{rows(['Step', 'Details', 'Skipped when'], [
+ ['Checks', 'Windows, PowerShell version, administrator warning, <code>winget</code> present', '—'],
+ ['Tools', '<code>winget install</code>: .NET 10 SDK, Node.js LTS, Git, VS Code (+ Docker Desktop, Ollama, PowerShell 7 on request)', 'already installed (.NET: any SDK 10 or later)'],
+ ['PATH', 'reloads <code>PATH</code> in the running window', '—'],
+ ['Versions', 'prints .NET SDK, Node.js, npm and Git versions; warns about Node.js older than 22 or a non-LTS version', '—'],
+ ['Execution policy', '<code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>', 'already RemoteSigned/Unrestricted/Bypass'],
+ ['Git', 'asks for <code>user.name</code> / <code>user.email</code>; sets <code>core.longpaths</code>', 'values already set'],
+ ['Windows long paths', '<code>LongPathsEnabled=1</code> through one UAC prompt (Cancel = skip)', 'already enabled'],
+ ['HTTPS certificate', '<code>dotnet dev-certs https --trust</code>', 'no .NET SDK'],
+ ['VS Code', 'extensions C# Dev Kit, Angular Language Service, EditorConfig', 'already installed / no VS Code'],
+ ['Feed', '<code>dotnet nuget add source</code> (or <code>update source</code>) <code>platform-template</code> with your user and token', '<code>-SkipTemplate</code>'],
+ ['Template', '<code>dotnet new install Platform.Starter.Templates --force</code>, then lists it', '<code>-SkipTemplate</code>'],
+ ['Summary', 'table of every item and the next commands to run', '—'],
+])}
+
+<h3 id="ps-tips">PowerShell essentials for this project</h3>
+{rows(['Task', 'PowerShell'], [
+ ['Reload PATH in this window after installing something', '<code>$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")</code>'],
+ ['Which program runs', '<code>Get-Command dotnet</code> · <code>where.exe node</code>'],
+ ['Environment variable for this window only', '<code>$env:ASPNETCORE_ENVIRONMENT = "Development"</code>'],
+ ['Environment variable for your user (new windows)', '<code>[Environment]::SetEnvironmentVariable("IAUTH_CLIENT_SECRET", "&lt;secret&gt;", "User")</code>'],
+ ['Remove it again', '<code>[Environment]::SetEnvironmentVariable("IAUTH_CLIENT_SECRET", $null, "User")</code>'],
+ ['Type a secret without showing it', '<code>$t = Read-Host "Token" -AsSecureString</code>'],
+ ['Run the next command only if the previous one worked', 'PowerShell 5.1: <code>dotnet build; if ($?) { dotnet test }</code> · PowerShell 7: <code>dotnet build &amp;&amp; dotnet test</code>'],
+ ['Continue a long command on the next line', 'end the line with a backtick <code>`</code> (no space after it)'],
+ ['Open the portal in a second window', '<code>Start-Process powershell -ArgumentList "-NoExit","-Command","cd C:\\src\\demo\\frontend\\portal; npm start"</code>'],
+ ['Who is using port 5080', '<code>Get-NetTCPConnection -LocalPort 5080 | Select-Object OwningProcess</code> then <code>Stop-Process -Id &lt;pid&gt;</code>'],
+ ['Call the API', '<code>Invoke-RestMethod http://localhost:5080/health/live</code> (in 5.1 <code>curl</code> is an alias: use <code>curl.exe</code>)'],
+ ['Execution policy settings', '<code>Get-ExecutionPolicy -List</code>'],
+ ['Files downloaded from the internet refuse to run', '<code>Get-ChildItem -Recurse -Filter *.ps1 | Unblock-File</code>'],
+ ['NuGet feeds and template installs', '<code>dotnet nuget list source</code> · <code>dotnet new uninstall</code>'],
+ ['Containers', '<code>docker compose -f deploy\\docker-compose.yml up -d postgres</code> · <code>docker ps</code> · <code>docker compose -f deploy\\docker-compose.yml down</code>'],
+])}
+
+<h3 id="ps-script-listing">The script</h3>
+<details class="listing"><summary><code>setup-windows.ps1</code> ({len(ps_script.splitlines())} lines) – click to show</summary>
+<button type="button" class="copybtn" data-target="ps-script">Copy</button>
+<pre id="ps-script"><code>{E(ps_script)}</code></pre>
+</details>
+""")
+
 # =========================================================== machine
 sec('machine', 'Set up the machine', 'Machine', f'''
+<div class="callout ok">On Windows the <a href="#windows">PowerShell setup script</a> does everything in this section for you. Use this section to
+understand it, to install by hand, or for macOS and Linux.</div>
 <p>Commands are for <strong>Windows 11</strong> in PowerShell (Windows Terminal, as your normal user; an administrator terminal only where noted).
 macOS and Linux: see <a href="#other-os">other operating systems</a>.</p>
 <h3>Tools</h3>
@@ -136,12 +331,16 @@ ollama --version     # optional
 # =========================================================== install
 sec('install', 'Install the template', 'Template', f'''
 <p>The template is published as the NuGet template package <strong>Platform.Starter.Templates</strong> on GitHub Packages
-(source: <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a>).</p>
+(source: <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a>).
+The repository and the package are <strong>private</strong>: you need to be a collaborator (ask the owner; accept the invitation) before anything below works.
+On Windows, <a href="#windows">setup-windows.ps1</a> does steps 1–2 for you after you create the token.</p>
 <h3>1. Create a GitHub token (once)</h3>
 <ol class="steps">
 <li>GitHub → <em>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</em>.</li>
-<li>Scope <code>read:packages</code> (add <code>repo</code> if the repository is private). Set an expiry; if your organization uses SSO, click <em>Configure SSO → Authorize</em>.</li>
-<li>Copy the token. GitHub Packages needs it even to read; treat it like a password.</li>
+<li>Tick only <code>read:packages</code>, set an expiry; if your organization uses SSO, click <em>Configure SSO → Authorize</em> next to the token.</li>
+<li>Copy the token (shown once) and treat it like a password. If installing later fails with <em>403</em> although you are a collaborator,
+create the token again with <code>repo</code> in addition to <code>read:packages</code>.</li>
+<li><span class="muted">Use a <strong>classic</strong> token: fine-grained tokens are not supported by the NuGet registry of GitHub Packages.</span></li>
 </ol>
 <h3>2. Add the feed and install</h3>
 {code("""
@@ -159,9 +358,12 @@ dotnet new platform-starter --help
  ['List installed templates', '<code>dotnet new uninstall</code> (without an argument)'],
  ['Remove', '<code>dotnet new uninstall Platform.Starter.Templates</code>'],
  ['Token expired / 401', '<code>dotnet nuget update source platform-template --username &lt;user&gt; --password &lt;new token&gt;</code>'],
+ ['Feed already added (<em>name already exists</em>)', 'use <code>dotnet nuget update source platform-template …</code>; check with <code>dotnet nuget list source</code>'],
+ ['Releases and versions', '<a href="https://github.com/syyok-mohammad/platform-template/pkgs/nuget/Platform.Starter.Templates">package page</a> · <a href="https://github.com/syyok-mohammad/platform-template/actions">workflow runs</a>'],
 ])}
-<h3>Alternative: install from source</h3>
-<p>Without a token or feed access (for example to try a branch):</p>
+<h3 id="install-source">Alternative: install from source</h3>
+<p>Useful to try a branch or when the feed is not reachable. You still need access to the private repository; the first <code>git clone</code> opens
+the browser to sign in (Git Credential Manager) and remembers you. Update with <code>git pull</code> and the install command again with <code>--force</code>.</p>
 {code("""
 git clone https://github.com/syyok-mohammad/platform-template.git
 dotnet new install .\\platform-template            # keep the folder: the install points to it
@@ -420,7 +622,7 @@ so switching a setting on the server is enough.</p>
 
 sec('how-to-set', 'How to set options', 'Configure', f'''
 {rows(['Where', 'Use for', 'Example'], [
- ['<code>appsettings.json</code>', 'Defaults for every environment (committed, no secrets)', '<code>"Identity": {{ "Local": {{ "MinimumLength": 14 }} }}</code>'],
+ ['<code>appsettings.json</code>', 'Defaults for every environment (committed, no secrets)', '<code>"Identity": { "Local": { "MinimumLength": 14 } }</code>'],
  ['<code>appsettings.Development.json</code>', 'Developer defaults (committed)', 'InMemory, Mock iauth, Fake LLM'],
  ['<code>appsettings.&lt;Environment&gt;.json</code>', 'Non-secret settings of Test/Staging/Production', '<code>Database:Provider</code>, <code>Cors:Origins</code>'],
  ['User secrets (developer machine)', 'Your local connection strings, Remote iauth, Local LLM', '<code>dotnet user-secrets set "Llm:Provider" "Local"</code>'],
@@ -845,6 +1047,9 @@ sec('trouble', 'Troubleshooting', 'Help', rows(['Symptom', 'Fix'], [
  ['<code>dotnet</code> / <code>node</code> not recognized', 'Reopen the terminal; check <code>where.exe dotnet</code>; reinstall.'],
  ['Wrong .NET SDK version used', '<code>dotnet --list-sdks</code>; remove a <code>global.json</code> pinning an older SDK in a parent folder.'],
  ['<code>npm.ps1 cannot be loaded</code>', '<code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>'],
+ ['Install says <em>not found</em> / 404, or <code>git clone</code> says <em>Repository not found</em>', 'The repository is private: you are not a collaborator yet, or the invitation is not accepted, or you are signed in with another GitHub account (Windows: <em>Credential Manager → Windows Credentials → git:https://github.com</em> → remove, then clone again).'],
+ ['<code>setup-windows.ps1 cannot be loaded</code> / <em>not digitally signed</em>', 'Run it with <code>powershell -NoProfile -ExecutionPolicy Bypass -File .\\setup-windows.ps1</code>, or <code>Unblock-File .\\setup-windows.ps1</code> after downloading.'],
+ ['<code>winget</code> is not recognized', 'Install <em>App Installer</em> from the Microsoft Store (or ask IT), or install the tools by hand (<a href="#machine">machine setup</a>).'],
  ['<code>401 Unauthorized</code> / package not found on install', 'Token missing, expired, without <code>read:packages</code>, or not SSO-authorized: <code>dotnet nuget update source platform-template --password &lt;new token&gt;</code>.'],
  ['Restore fails for <code>SASO.InternalAuth.*</code>', 'Restore from <code>backend/</code> so its <code>nuget.config</code> is used.'],
  ['NuGet / npm time out', 'Proxy or mirror settings (<a href="#machine">machine setup</a>).'],
@@ -914,6 +1119,10 @@ doc = f'''<!doctype html>
 {css}
 h2, h3 {{ scroll-margin-top: 1rem; }}
 a.card {{ color: inherit; text-decoration: none; }}
+details.listing {{ background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .6rem 1rem; position: relative; }}
+details.listing summary {{ cursor: pointer; font-weight: 600; }}
+.copybtn {{ position: absolute; top: .5rem; inset-inline-end: .75rem; border: 1px solid var(--border); background: var(--primary); color: #fff;
+  border-radius: 6px; padding: .25rem .8rem; cursor: pointer; font: inherit; font-size: .85rem; }}
 @media print {{ nav.toc {{ display: none; }} .layout {{ display: block; }} pre {{ white-space: pre-wrap; }} }}
 </style>
 </head>
@@ -929,6 +1138,19 @@ a.card {{ color: inherit; text-decoration: none; }}
 {body}
 </main>
 </div>
+<script>
+document.querySelectorAll('.copybtn').forEach(function (button) {{
+  button.addEventListener('click', function () {{
+    var text = document.getElementById(button.dataset.target).innerText;
+    var done = function () {{ button.textContent = 'Copied'; setTimeout(function () {{ button.textContent = 'Copy'; }}, 2000); }};
+    if (navigator.clipboard) {{ navigator.clipboard.writeText(text).then(done, function () {{ fallback(text); done(); }}); }} else {{ fallback(text); done(); }}
+  }});
+}});
+function fallback(text) {{
+  var area = document.createElement('textarea'); area.value = text; document.body.appendChild(area); area.select();
+  document.execCommand('copy'); document.body.removeChild(area);
+}}
+</script>
 </body>
 </html>
 '''

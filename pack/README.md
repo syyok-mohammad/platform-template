@@ -10,4 +10,4 @@ dotnet new platform-starter -n Company.Product -o product
 dotnet new platform-starter --help
 ```
 
-Source and guide: https://github.com/syyok-mohammad/platform-template
+Private package: you need collaborator access to https://github.com/syyok-mohammad/platform-template (source, `setup-windows.ps1` and `TEMPLATE_GUIDE.html`).
