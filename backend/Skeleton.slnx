@@ -1,0 +1,47 @@
+<Solution>
+  <Folder Name="/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Skeleton.BuildingBlocks/Skeleton.BuildingBlocks.csproj" />
+    <Project Path="src/BuildingBlocks/Skeleton.BuildingBlocks.Persistence/Skeleton.BuildingBlocks.Persistence.csproj" />
+    <!--#if (UseAi) -->
+    <Project Path="src/BuildingBlocks/Skeleton.BuildingBlocks.AI/Skeleton.BuildingBlocks.AI.csproj" />
+    <!--#endif -->
+  </Folder>
+  <!--#if (UseIauth) -->
+  <Folder Name="/Integrations/">
+    <Project Path="src/Integrations/Skeleton.Integrations.Iauth/Skeleton.Integrations.Iauth.csproj" />
+  </Folder>
+  <!--#endif -->
+  <Folder Name="/Modules/" />
+  <Folder Name="/Modules/Platform/">
+    <Project Path="src/Modules/Platform/Skeleton.Modules.Platform/Skeleton.Modules.Platform.csproj" />
+    <Project Path="src/Modules/Platform/Skeleton.Modules.Platform.Contracts/Skeleton.Modules.Platform.Contracts.csproj" />
+    <!--#if (UseSqlServer) -->
+    <Project Path="src/Modules/Platform/Skeleton.Modules.Platform.Migrations.SqlServer/Skeleton.Modules.Platform.Migrations.SqlServer.csproj" />
+    <!--#endif -->
+    <!--#if (UsePostgreSql) -->
+    <Project Path="src/Modules/Platform/Skeleton.Modules.Platform.Migrations.PostgreSql/Skeleton.Modules.Platform.Migrations.PostgreSql.csproj" />
+    <!--#endif -->
+  </Folder>
+  <Folder Name="/Modules/Sample/">
+    <Project Path="src/Modules/Sample/Skeleton.Modules.Sample/Skeleton.Modules.Sample.csproj" />
+    <Project Path="src/Modules/Sample/Skeleton.Modules.Sample.Contracts/Skeleton.Modules.Sample.Contracts.csproj" />
+    <!--#if (UseSqlServer) -->
+    <Project Path="src/Modules/Sample/Skeleton.Modules.Sample.Migrations.SqlServer/Skeleton.Modules.Sample.Migrations.SqlServer.csproj" />
+    <!--#endif -->
+    <!--#if (UsePostgreSql) -->
+    <Project Path="src/Modules/Sample/Skeleton.Modules.Sample.Migrations.PostgreSql/Skeleton.Modules.Sample.Migrations.PostgreSql.csproj" />
+    <!--#endif -->
+  </Folder>
+  <!--#if (UseAi) -->
+  <Folder Name="/Modules/Assistant/">
+    <Project Path="src/Modules/Assistant/Skeleton.Modules.Assistant/Skeleton.Modules.Assistant.csproj" />
+  </Folder>
+  <!--#endif -->
+  <Folder Name="/Hosts/">
+    <Project Path="src/Hosts/Skeleton.Api/Skeleton.Api.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/Skeleton.Api.Tests/Skeleton.Api.Tests.csproj" />
+    <Project Path="tests/Skeleton.ArchitectureTests/Skeleton.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>

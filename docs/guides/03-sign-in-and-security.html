@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>03 Sign-in & security</title><link rel="stylesheet" href="../assets/docs.css"></head>
+<body><div class="layout">
+<nav class="toc"><a class="title" href="index.html">Guides</a>
+<a href="01-getting-started.html">01 Getting started</a><a href="02-adding-a-module.html">02 Adding a module</a><a href="03-sign-in-and-security.html">03 Sign-in &amp; security</a><a href="04-ai-features.html">04 AI features</a>
+<div class="group">Reference</div><a href="../SETUP_GUIDE.html">Setup guide</a><a href="../architecture/index.html">Architecture &amp; rules</a></nav>
+<main>
+<header class="hero"><h1>03 Sign-in &amp; security</h1><p>Who can sign in, how, and what they may do.</p></header>
+<h2>Providers</h2>
+<table><tr><th>Provider</th><th>Switch</th><th>Second factor</th></tr>
+<tr><td>iauth (AD)</td><td><code>Identity:Iauth:Enabled</code></td><td>e-mail OTP: <code>Identity:Iauth:Otp</code> = Server (iauth decides per client) · Required · Disabled</td></tr>
+<tr><td>Local accounts</td><td><code>Identity:Local:Enabled</code></td><td>TOTP: <code>Identity:Local:TwoFactor:Enabled</code>; required for <code>RequireForRoles</code>, optional for others</td></tr></table>
+<h2>Roles and permissions</h2>
+<p>Roles live in the platform database; their permissions in configuration (<code>Identity:Roles</code>). Defaults: <code>PlatformAdmin</code> = everything,
+<code>Auditor</code> = audit read, <code>Member</code> = every non-platform permission. New users get <code>Identity:DefaultRoles</code>; known people can be
+seeded with <code>Identity:SeedRoles</code>.</p>
+<h2>Administrator tasks</h2>
+<ul><li>Create a local user: a one-time password is shown once and must be changed at first sign-in.</li>
+<li>Reset password, unlock, reset TOTP, disable/enable, change roles: <em>Users &amp; roles</em> menu.</li>
+<li>Break-glass: <code>dotnet Skeleton.Api.dll create-admin --user ops.admin</code> on the server.</li></ul>
+<p>Controls and the production checklist: <a href="../SECURITY_CONSIDERATIONS.md">SECURITY_CONSIDERATIONS.md</a>.</p>
+</main></div></body></html>

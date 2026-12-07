@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skeleton – Architecture</title>
+<link rel="stylesheet" href="../assets/docs.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <a class="title" href="#top">Skeleton architecture</a>
+  <div class="group">Overview</div>
+  <a href="#summary">At a glance</a>
+  <a href="#components">Component diagram</a>
+  <a href="#layout">Solution layout</a>
+  <a href="#module">Anatomy of a module</a>
+  <div class="group">Flows</div>
+  <a href="#request">Request pipeline</a>
+  <a href="#signin">Sign-in flows</a>
+  <a href="#ai">AI request flow</a>
+  <a href="#data">Data &amp; databases</a>
+  <div class="group">Choices</div>
+  <a href="#features">Feature switches</a>
+  <a href="#libraries">Libraries</a>
+  <div class="group">Rules</div>
+  <a href="#rules">Must / must not</a>
+  <a href="#api-rules">API design rules (REST)</a>
+  <a href="#ai-rules">AI &amp; LLM rules</a>
+  <a href="#security">Security considerations</a>
+  <a href="#practices">Design best practices</a>
+  <a href="#checklist">Review checklist</a>
+</nav>
+<main id="top">
+<header class="hero">
+  <h1>Skeleton – solution architecture</h1>
+  <p>A modular monolith on .NET 10 with an Angular 21 + PrimeNG portal, SQL Server or PostgreSQL, local-LLM ready and iauth ready.
+     This page is the reference for every design and code review. Decisions behind it are in <a href="../decisions/README.md">docs/decisions</a>.</p>
+</header>
+
+<h2 id="summary">At a glance</h2>
+<div class="grid-3">
+  <div class="card"><h3>Backend</h3>ASP.NET Core 10 minimal APIs, one host, business <strong>modules</strong> with their own schema, endpoints and permissions.
+    EF Core 10 with one migrations assembly per module and provider.</div>
+  <div class="card"><h3>Frontend</h3>Angular 21 (standalone, zoneless, signals, OnPush), PrimeNG 21 (Aura preset), Chart.js, ngx-translate.
+    Arabic and English with full RTL; light and dark.</div>
+  <div class="card"><h3>Identity</h3>The platform owns users, roles and its own JWT. iauth (AD + e-mail OTP + SSO) and local accounts
+    (password policy, lockout, optional TOTP) prove who the user is.</div>
+  <div class="card"><h3>AI</h3>One LLM gateway (Microsoft.Extensions.AI) to <strong>on-prem</strong> OpenAI-compatible runtimes: Ollama, vLLM, llama.cpp.
+    A fake model for development and tests.</div>
+  <div class="card"><h3>Data</h3>SQL Server <em>or</em> PostgreSQL, chosen per installation by <code>Database:Provider</code>.
+    In-memory provider for development only.</div>
+  <div class="card"><h3>Safety nets</h3>Startup safety rules refuse unsafe production configuration; architecture tests enforce module
+    boundaries and "AI never touches the database"; the build treats warnings as errors.</div>
+</div>
+
+<h2 id="components">Component diagram</h2>
+<div class="diagram">
+<svg viewBox="0 0 1100 650" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif" font-size="13">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <style>
+      .box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.2; }
+      .mod { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.4; }
+      .bb { fill: #f0fdf4; stroke: #16a34a; stroke-width: 1.4; }
+      .int { fill: #fff7ed; stroke: #ea580c; stroke-width: 1.4; }
+      .ext { fill: #f8fafc; stroke: #475569; stroke-width: 1.4; }
+      .host { fill: #f8fafc; stroke: #334155; stroke-width: 1.6; stroke-dasharray: 0; }
+      .t { fill: #0f172a; font-weight: 600; font-size: 14px; }
+      .s { fill: #475569; font-size: 12px; }
+      .line { stroke: #475569; stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+      .bad { stroke: #dc2626; stroke-width: 2; stroke-dasharray: 6 5; fill: none; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+
+  <!-- Browser -->
+  <rect class="box" x="330" y="14" width="440" height="66" rx="12"/>
+  <text class="t" x="550" y="40" text-anchor="middle">Portal – Angular 21 + PrimeNG 21</text>
+  <text class="s" x="550" y="60" text-anchor="middle">Arabic / English (RTL), light / dark · access token in memory · refresh cookie HttpOnly</text>
+  <path class="line" d="M550 80 V128"/>
+  <text class="s" x="560" y="108">HTTPS /api/v1 · Bearer JWT</text>
+
+  <!-- Host -->
+  <rect class="host" x="20" y="132" width="1060" height="330" rx="14"/>
+  <text class="t" x="40" y="156">Skeleton.Api – ASP.NET Core 10 host (one process, one deployment)</text>
+  <text class="s" x="40" y="176">Security headers → CORS → Authentication (JWT) → Authorization (perm:*) → Rate limit → module endpoints · startup safety rules · /health/live, /health/ready</text>
+
+  <!-- Modules -->
+  <rect class="mod" x="40" y="192" width="240" height="96" rx="10"/>
+  <text class="t" x="160" y="216" text-anchor="middle">Platform module</text>
+  <text class="s" x="160" y="236" text-anchor="middle">sign-in, tokens, users, roles</text>
+  <text class="s" x="160" y="254" text-anchor="middle">local accounts + TOTP, audit</text>
+  <text class="s" x="160" y="272" text-anchor="middle">feature list · schema platform</text>
+
+  <rect class="mod" x="300" y="192" width="240" height="96" rx="10"/>
+  <text class="t" x="420" y="216" text-anchor="middle">Sample module</text>
+  <text class="s" x="420" y="236" text-anchor="middle">service requests: CRUD,</text>
+  <text class="s" x="420" y="254" text-anchor="middle">validation, statistics</text>
+  <text class="s" x="420" y="272" text-anchor="middle">schema sample</text>
+
+  <rect class="mod" x="560" y="192" width="240" height="96" rx="10"/>
+  <text class="t" x="680" y="216" text-anchor="middle">Assistant module</text>
+  <text class="s" x="680" y="236" text-anchor="middle">chat + streaming (SSE)</text>
+  <text class="s" x="680" y="254" text-anchor="middle">fixed system prompt</text>
+  <text class="s" x="680" y="272" text-anchor="middle">no database, no files</text>
+
+  <rect class="mod" x="820" y="192" width="240" height="96" rx="10" stroke-dasharray="6 4"/>
+  <text class="t" x="940" y="216" text-anchor="middle">Your module …</text>
+  <text class="s" x="940" y="236" text-anchor="middle">copy Sample (tools/new-module.ps1)</text>
+  <text class="s" x="940" y="254" text-anchor="middle">own schema, permissions,</text>
+  <text class="s" x="940" y="272" text-anchor="middle">uses others via *.Contracts</text>
+
+  <text class="s" x="550" y="306" text-anchor="middle" font-style="italic">modules talk to each other only through *.Contracts projects (in-process interfaces, no shared tables)</text>
+
+  <!-- Building blocks -->
+  <rect class="bb" x="40" y="330" width="240" height="110" rx="10"/>
+  <text class="t" x="160" y="354" text-anchor="middle">BuildingBlocks (kernel)</text>
+  <text class="s" x="160" y="374" text-anchor="middle">IModule, permissions, ICurrentUser</text>
+  <text class="s" x="160" y="392" text-anchor="middle">startup safety, audit, problem codes</text>
+  <text class="s" x="160" y="410" text-anchor="middle">feature descriptors</text>
+
+  <rect class="bb" x="300" y="330" width="240" height="110" rx="10"/>
+  <text class="t" x="420" y="354" text-anchor="middle">BuildingBlocks.Persistence</text>
+  <text class="s" x="420" y="374" text-anchor="middle">SqlServer | PostgreSql | InMemory</text>
+  <text class="s" x="420" y="392" text-anchor="middle">schema per module, migrator,</text>
+  <text class="s" x="420" y="410" text-anchor="middle">readiness checks</text>
+
+  <rect class="bb" x="560" y="330" width="240" height="110" rx="10"/>
+  <text class="t" x="680" y="354" text-anchor="middle">BuildingBlocks.AI (LLM gateway)</text>
+  <text class="s" x="680" y="374" text-anchor="middle">IChatClient · profiles · bulkhead</text>
+  <text class="s" x="680" y="392" text-anchor="middle">on-prem host guard · resilience</text>
+  <text class="s" x="680" y="410" text-anchor="middle">token budget · metadata-only logs</text>
+
+  <rect class="int" x="820" y="330" width="240" height="110" rx="10"/>
+  <text class="t" x="940" y="354" text-anchor="middle">Integrations.Iauth</text>
+  <text class="s" x="940" y="374" text-anchor="middle">identity provider (AD + OTP + SSO)</text>
+  <text class="s" x="940" y="392" text-anchor="middle">directory search · e-mail sender</text>
+  <text class="s" x="940" y="410" text-anchor="middle">Remote or Mock mode</text>
+
+  <path class="line" d="M160 288 V328"/>
+  <path class="line" d="M240 288 L360 328"/>
+  <path class="line" d="M420 288 V328"/>
+  <path class="line" d="M680 288 V328"/>
+  <path class="line" d="M280 230 C 560 160, 760 160, 900 328"/>
+  <text class="s" x="610" y="168">IExternalIdentityProvider</text>
+
+  <!-- Externals -->
+  <rect class="ext" x="40" y="520" width="440" height="100" rx="10"/>
+  <text class="t" x="260" y="548" text-anchor="middle">Database: SQL Server or PostgreSQL</text>
+  <text class="s" x="260" y="570" text-anchor="middle">one database per installation, one schema per module</text>
+  <text class="s" x="260" y="590" text-anchor="middle">migrations applied by the pipeline (migrate command)</text>
+
+  <rect class="ext" x="560" y="520" width="240" height="100" rx="10"/>
+  <text class="t" x="680" y="548" text-anchor="middle">Local LLM runtime</text>
+  <text class="s" x="680" y="570" text-anchor="middle">Ollama · vLLM · llama.cpp</text>
+  <text class="s" x="680" y="590" text-anchor="middle">OpenAI-compatible, on-prem only</text>
+
+  <rect class="ext" x="820" y="520" width="240" height="100" rx="10"/>
+  <text class="t" x="940" y="548" text-anchor="middle">iauth service</text>
+  <text class="s" x="940" y="570" text-anchor="middle">→ AD, HR, e-mail (iapi), almajlis</text>
+  <text class="s" x="940" y="590" text-anchor="middle">browser SSO cookie on /iauth</text>
+
+  <path class="line" d="M420 440 V518"/>
+  <path class="line" d="M680 440 V518"/>
+  <path class="line" d="M940 440 V518"/>
+  <path class="bad" d="M560 600 H484"/>
+  <text x="522" y="596" text-anchor="middle" fill="#dc2626" font-weight="700" font-size="18">✖</text>
+  <text x="522" y="640" text-anchor="middle" fill="#dc2626" font-size="12">the model never reaches the database</text>
+</svg>
+</div>
+<p class="muted">Blue: business modules · green: building blocks · orange: integrations · grey: external systems. Red dashed: forbidden path (enforced by an architecture test).</p>
+
+<h2 id="layout">Solution layout</h2>
+<pre><code>backend/
+  Skeleton.slnx                       solution (dotnet build / dotnet test; warnings are errors)
+  Directory.Build.props               net10.0, nullable, warnings as errors
+  Directory.Packages.props            central package versions (licence-checked)
+  nuget.config, packages/vendored/    iauth client packages until an internal feed exists
+  src/BuildingBlocks/                 kernel, persistence adapters, LLM gateway
+  src/Modules/&lt;Name&gt;/                 Skeleton.Modules.&lt;Name&gt; (+ .Contracts, + .Migrations.SqlServer / .PostgreSql)
+  src/Integrations/                   iauth (and later: other directories, mail, storage)
+  src/Hosts/Skeleton.Api/             composition root only: modules list, pipeline, commands (migrate, create-admin)
+  tests/                              API tests (WebApplicationFactory), architecture tests (NetArchTest)
+frontend/portal/                      Angular 21 workspace (npm start / npx ng build / npm test)
+  src/app/core/                       api client, auth (store, guard, interceptor), i18n, theme, navigation, features
+  src/app/features/&lt;area&gt;/            lazy-loaded pages per feature
+  public/i18n/en.json, ar.json        every UI string, both languages
+docs/                                 architecture (this page), SETUP_GUIDE.html, decisions (ADRs), guides, plan, session-context
+deploy/                               docker-compose for dev dependencies, idempotent SQL scripts per provider</code></pre>
+
+<h2 id="module">Anatomy of a module</h2>
+<div class="grid-2">
+<div class="card">
+<h3>Projects</h3>
+<table>
+<tr><th>Project</th><th>Holds</th><th>May reference</th></tr>
+<tr><td><code>Skeleton.Modules.X</code></td><td>endpoints, services, DbContext, entities, permissions, <code>XModule : IModule</code></td><td>its Contracts, other modules' Contracts, BuildingBlocks</td></tr>
+<tr><td><code>Skeleton.Modules.X.Contracts</code></td><td>interfaces and DTOs other modules may use</td><td>nothing but the BCL</td></tr>
+<tr><td><code>….Migrations.SqlServer</code><br><code>….Migrations.PostgreSql</code></td><td>EF migrations of the module for one engine</td><td>the module</td></tr>
+</table>
+</div>
+<div class="card">
+<h3>What a module declares</h3>
+<ul>
+<li><strong>Name</strong> (lower case): route prefix, schema, switch <code>Modules:&lt;name&gt;:Enabled</code>.</li>
+<li><strong>Permissions</strong> <code>&lt;name&gt;.&lt;action&gt;</code>; roles are mapped to them in configuration (<code>Identity:Roles</code>).</li>
+<li><strong>Register</strong>: its DbContext (<code>AddModuleDbContext</code>), services, feature descriptors.</li>
+<li><strong>MapEndpoints</strong>: under <code>/api/v1/&lt;name&gt;</code>, each with <code>RequirePermission</code>.</li>
+</ul>
+</div>
+</div>
+
+<h2 id="request">Request pipeline</h2>
+<ol class="steps">
+<li><strong>Security headers</strong>: <code>nosniff</code>, <code>X-Frame-Options: DENY</code>, <code>Referrer-Policy: no-referrer</code>, a deny-all CSP for the JSON API.</li>
+<li><strong>CORS</strong>: only the origins in <code>Cors:Origins</code>, with credentials (the refresh cookie).</li>
+<li><strong>Authentication</strong>: JWT bearer, HMAC-SHA256, issuer/audience/lifetime checked. Step tokens use another audience and can never pass as access tokens.</li>
+<li><strong>Authorization</strong>: fallback policy = signed-in user; endpoints add <code>RequirePermission("x.y")</code>. Anonymous endpoints say <code>AllowAnonymous</code> explicitly.</li>
+<li><strong>Rate limiting</strong>: <code>/auth/*</code> per client IP (<code>Identity:SignInRateLimitPerMinute</code>).</li>
+<li><strong>Endpoint</strong> (versioned, <code>/api/v1/…</code>, REST rules below): validates input, works through the module's services, writes an audit entry for business changes, returns JSON or an RFC 7807 problem with a stable <code>code</code>.</li>
+</ol>
+
+<h2 id="signin">Sign-in flows</h2>
+<div class="grid-2">
+<div class="card">
+<h3>iauth (organization account)</h3>
+<ol class="steps">
+<li><code>POST /auth/login {provider:"iauth"}</code> → iauth checks the AD password (and HR when configured).</li>
+<li>OTP decision: <code>Identity:Iauth:Otp</code> = <em>Server</em> (iauth's <code>RequireOtp</code>), <em>Required</em> or <em>Disabled</em>.</li>
+<li>If OTP: iauth e-mails the code, the API returns <code>CodeRequired</code> + a signed step token; <code>POST /auth/otp/verify</code>.</li>
+<li>The platform provisions the user (roles from <code>DefaultRoles</code> / <code>SeedRoles</code>, never from iauth) and issues its own JWT + refresh cookie.</li>
+<li>Browser SSO (Remote mode): the portal binds the iauth session; other apps redeem a one-time code at <code>/auth/sso</code>.</li>
+</ol>
+</div>
+<div class="card">
+<h3>Local account</h3>
+<ol class="steps">
+<li><code>POST /auth/login {provider:"local"}</code>: PBKDF2 hash check, lockout after <code>MaxFailedAttempts</code>, same timing for unknown names.</li>
+<li><code>PasswordChangeRequired</code> on first sign-in, after an admin reset, or on expiry: <code>POST /auth/password</code> (policy + history).</li>
+<li>TOTP when <code>Identity:Local:TwoFactor:Enabled</code>: enrolment (QR code, recovery codes) for roles in <code>RequireForRoles</code>, otherwise optional from "My account".</li>
+<li>JWT (15 min, memory only) + rotating refresh cookie (<code>__Host-</code>, HttpOnly, SameSite=Strict). Re-using a rotated token revokes all the user's sessions.</li>
+</ol>
+</div>
+</div>
+
+<h2 id="ai">AI request flow</h2>
+<ol class="steps">
+<li>The portal calls <code>POST /api/v1/assistant/chat/stream</code> with the user's JWT. The browser never knows a model URL or key.</li>
+<li>The Assistant module checks <code>assistant.use</code>, length limits, builds messages: <strong>fixed system prompt</strong>, user text only in user messages.</li>
+<li><code>ILlmGateway</code> picks the profile (<code>Llm:Profiles:Default</code>), checks the context window, waits for a bulkhead slot, calls the model through the resilient <code>llm</code> HttpClient.</li>
+<li>The endpoint resolves to an on-prem host only (loopback or <code>Llm:OnPremHosts</code>); any other host stops the API at startup.</li>
+<li>The answer streams back as server-sent events. Logs keep model, tokens and duration – never the prompt or the answer.</li>
+<li>When the model must act on data, it proposes; <strong>application code</strong> validates the proposal (JSON schema), checks the user's permissions and performs the change through the owning module.</li>
+</ol>
+
+<h2 id="data">Data &amp; databases</h2>
+<table>
+<tr><th>Topic</th><th>Rule</th></tr>
+<tr><td>Engine</td><td><code>Database:Provider</code> = <code>SqlServer</code> | <code>PostgreSql</code> per installation; <code>InMemory</code> only in Development (refused elsewhere).</td></tr>
+<tr><td>Schemas</td><td>One schema per module (<code>platform</code>, <code>sample</code>, …), migration history in the module's own schema (<code>__migrations</code>).</td></tr>
+<tr><td>Migrations</td><td>Per module and provider: <code>dotnet ef migrations add &lt;Name&gt;</code> in each <code>.Migrations.*</code> folder. Production: <code>dotnet Skeleton.Api.dll migrate</code> or the idempotent scripts in <code>deploy/sql</code>.</td></tr>
+<tr><td>Portability</td><td>No provider-specific SQL in modules. Use EF LINQ; if raw SQL is unavoidable, parameterize it and provide it for both engines.</td></tr>
+<tr><td>Connection</td><td><code>ConnectionStrings__Default</code> from the environment or a vault; never in a committed file; never logged.</td></tr>
+</table>
+
+<h2 id="features">Feature switches</h2>
+<p>Every capability can be chosen when the project is created (<code>dotnet new platform-starter</code> options) and switched at run time in configuration:</p>
+<table>
+<tr><th>Feature</th><th>Template option</th><th>Run-time setting</th><th>Notes</th></tr>
+<tr><td>Database engine</td><td><code>--database SqlServer|PostgreSql|Both</code></td><td><code>Database:Provider</code></td><td>Both keeps both migration sets.</td></tr>
+<tr><td>iauth sign-in</td><td><code>--iauth true|false</code></td><td><code>Identity:Iauth:Enabled</code></td><td>Mock mode in Development (personas such as <code>dev.gm</code>, any password, OTP 123456).</td></tr>
+<tr><td>iauth e-mail OTP</td><td><code>--iauth-otp Server|Required|Disabled</code></td><td><code>Identity:Iauth:Otp</code></td><td>Disabled also needs <code>RequireOtp=false</code> for the client on the iauth side.</td></tr>
+<tr><td>iauth SSO / directory / e-mail</td><td>–</td><td><code>Identity:Iauth:Features:Sso|Directory|Notifications</code></td><td>SSO needs <code>InternalAuthClient:Mode=Remote</code>.</td></tr>
+<tr><td>Local accounts</td><td><code>--local-accounts true|false</code></td><td><code>Identity:Local:Enabled</code>, <code>ShowOnSignIn</code></td><td>Keep at least one break-glass admin path.</td></tr>
+<tr><td>TOTP second factor</td><td><code>--totp true|false</code></td><td><code>Identity:Local:TwoFactor:Enabled</code>, <code>RequireForRoles</code></td><td>Optional for everyone else (self-service).</td></tr>
+<tr><td>AI assistant</td><td><code>--ai true|false</code></td><td><code>Llm:Enabled</code>, <code>Modules:assistant:Enabled</code></td><td><code>Llm:Provider</code> = Fake | Local | Vllm.</td></tr>
+<tr><td>Any module</td><td>–</td><td><code>Modules:&lt;name&gt;:Enabled</code></td><td>The portal hides its menu items (<code>GET /platform/features</code>).</td></tr>
+<tr><td>Portal</td><td><code>--frontend true|false</code></td><td>–</td><td>API-only tools can drop it.</td></tr>
+</table>
+
+<h2 id="libraries">Libraries</h2>
+<p>Every dependency must be redistributable in a commercial product: MIT, Apache-2.0, BSD, MPL-2.0, PostgreSQL licence. No GPL/AGPL/SSPL/BSL/revenue-limited licences (<a href="../decisions/0007-third-party-licence-policy.md">ADR 0007</a>).</p>
+<h3>Backend</h3>
+<table>
+<tr><th>Need</th><th>Library</th><th>Licence</th><th>Status</th></tr>
+<tr><td>Web API</td><td>ASP.NET Core 10 minimal APIs, OpenAPI</td><td>MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>ORM / databases</td><td>EF Core 10 · SqlServer provider · Npgsql.EntityFrameworkCore.PostgreSQL</td><td>MIT · MIT · PostgreSQL</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>Authentication</td><td>Microsoft.AspNetCore.Authentication.JwtBearer, ASP.NET Core PasswordHasher, Data Protection</td><td>MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>iauth</td><td>SASO.InternalAuth.Client (vendored)</td><td>internal</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>LLM</td><td>Microsoft.Extensions.AI + .OpenAI (OpenAI-compatible local runtimes)</td><td>MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>Resilience</td><td>Microsoft.Extensions.Http.Resilience (Polly)</td><td>MIT / BSD-3</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>Tests</td><td>xUnit · Microsoft.AspNetCore.Mvc.Testing · NetArchTest.Rules</td><td>Apache-2.0 · MIT · MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>Logging / tracing</td><td>Serilog.AspNetCore · OpenTelemetry (OTLP)</td><td>Apache-2.0</td><td><span class="badge">recommended</span></td></tr>
+<tr><td>Messaging</td><td>RabbitMQ.Client · Confluent.Kafka (behind an interface, with an outbox)</td><td>Apache-2.0/MPL-2.0 · Apache-2.0</td><td><span class="badge">when needed</span></td></tr>
+<tr><td>Caching</td><td>Microsoft.Extensions.Caching.Hybrid + StackExchange.Redis (server: Valkey)</td><td>MIT · BSD-3</td><td><span class="badge">when needed</span></td></tr>
+<tr><td>Scheduling / workflows</td><td>Quartz.NET · Elsa Workflows</td><td>Apache-2.0 · MIT</td><td><span class="badge">when needed</span></td></tr>
+<tr><td>Validation</td><td>FluentValidation (or hand-written as in the Sample module)</td><td>Apache-2.0</td><td><span class="badge">optional</span></td></tr>
+<tr><td>Excel / JSON schema</td><td>ClosedXML · NJsonSchema</td><td>MIT · MIT</td><td><span class="badge">when needed</span></td></tr>
+<tr><td>Integration tests</td><td>Testcontainers (.MsSql, .PostgreSql)</td><td>MIT</td><td><span class="badge">recommended</span></td></tr>
+<tr><td>Avoid</td><td>AutoMapper ≥ 15, MediatR ≥ 13, MassTransit ≥ 9, FluentAssertions ≥ 8, QuestPDF, Hangfire Pro</td><td>commercial / revenue-limited</td><td><span class="badge bad">do not add</span></td></tr>
+</table>
+<h3>Frontend</h3>
+<table>
+<tr><th>Need</th><th>Library</th><th>Licence</th><th>Status</th></tr>
+<tr><td>Framework</td><td>Angular 21 (standalone, zoneless, signals) · @angular/cdk</td><td>MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>UI components</td><td>PrimeNG 21 · @primeuix/themes (Aura) · PrimeIcons</td><td>MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>Charts</td><td>Chart.js through PrimeNG <code>p-chart</code></td><td>MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>i18n</td><td>@ngx-translate/core + http-loader</td><td>MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>QR code (TOTP)</td><td>qrcode-generator</td><td>MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>Unit tests</td><td>Vitest (Angular unit-test builder) · jsdom</td><td>MIT</td><td><span class="badge ok">included</span></td></tr>
+<tr><td>End-to-end</td><td>Playwright</td><td>Apache-2.0</td><td><span class="badge">recommended</span></td></tr>
+<tr><td>Real-time</td><td>@microsoft/signalr</td><td>MIT</td><td><span class="badge">when needed</span></td></tr>
+<tr><td>Heavy charts / maps</td><td>Apache ECharts (ngx-echarts)</td><td>Apache-2.0</td><td><span class="badge">when needed</span></td></tr>
+<tr><td>Diagrams / flow canvas</td><td>@foblex/flow</td><td>MIT</td><td><span class="badge">when needed</span></td></tr>
+<tr><td>Code editor</td><td>Monaco editor</td><td>MIT</td><td><span class="badge">when needed</span></td></tr>
+</table>
+<h3>Runtimes and services</h3>
+<table>
+<tr><th>Need</th><th>Choice</th><th>Licence</th><th>Notes</th></tr>
+<tr><td>Local LLM (development)</td><td>Ollama · llama.cpp server</td><td>MIT</td><td>Models such as Qwen3 (Apache-2.0); check each model's licence.</td></tr>
+<tr><td>Local LLM (production)</td><td>vLLM on the GPU zone</td><td>Apache-2.0</td><td>OpenAI-compatible; same gateway code.</td></tr>
+<tr><td>Databases</td><td>SQL Server 2019+ · PostgreSQL 15+</td><td>commercial · PostgreSQL</td><td>Docker images for development in <code>deploy/</code>.</td></tr>
+<tr><td>Cache / broker</td><td>Valkey · RabbitMQ</td><td>BSD-3 · MPL-2.0</td><td>Avoid Redis ≥ 7.4 server builds (RSAL/SSPL/AGPL).</td></tr>
+</table>
+
+<h2 id="rules">Must / must not</h2>
+<div class="callout bad"><strong>These rules are restrictive on purpose.</strong> A pull request that breaks one is rejected, unless an ADR in <code>docs/decisions</code> records the exception and who accepted it.</div>
+<div class="grid-2">
+<div class="card"><h3>Modules and code</h3>
+<ul class="must">
+<li>A module owns its tables, in its own schema. Only that module reads or writes them.</li>
+<li>Modules use each other only through <code>*.Contracts</code> interfaces (enforced by an architecture test).</li>
+<li>Endpoints check <strong>permissions</strong> (<code>RequirePermission("x.y")</code>), never role names.</li>
+<li>Every error has a stable code (<code>module.reason</code>) in an RFC 7807 problem and a translation in <code>en.json</code> and <code>ar.json</code>.</li>
+<li>Business changes write an audit entry (who, what, when; no secrets, no personal data beyond the user id).</li>
+<li>Configuration that is unsafe in production is refused at startup by an <code>IStartupSafetyRule</code>.</li>
+</ul>
+<ul class="mustnot">
+<li>No module reads another module's DbContext, tables or internal classes.</li>
+<li>No shared "Common" project with business logic; BuildingBlocks hold technical code only.</li>
+<li>No provider-specific SQL in a module unless both engines are covered and tested.</li>
+<li>No secrets (connection strings, signing keys, client secrets) in committed files.</li>
+<li>No new package without a licence check (ADR 0007) and a central version in <code>Directory.Packages.props</code>.</li>
+<li>No disabled warnings, <code>#pragma</code> or <code>!</code> null suppression to make the build pass.</li>
+</ul></div>
+<div class="card"><h3>Frontend</h3>
+<ul class="must">
+<li>Every visible string goes through <code>translate</code> with keys in both <code>en.json</code> and <code>ar.json</code>.</li>
+<li>Layout uses logical CSS (<code>margin-inline-start</code>, <code>inset-inline-end</code>, <code>text-align: start</code>) so RTL works without overrides.</li>
+<li>Standalone components, <code>OnPush</code>, signals; one lazy route per page.</li>
+<li>The access token stays in memory; the refresh token stays in the HttpOnly cookie.</li>
+<li>Menu items and routes follow permissions and the feature list from the API.</li>
+</ul>
+<ul class="mustnot">
+<li>No tokens in <code>localStorage</code> or <code>sessionStorage</code>.</li>
+<li>No direct calls from the browser to iauth APIs, the database or the LLM runtime.</li>
+<li>No <code>innerHTML</code> / <code>bypassSecurityTrust*</code> with server or model text.</li>
+<li>No hard-coded colours or left/right in component styles; use the tokens.</li>
+<li>No CDN assets: the portal must work in a closed network.</li>
+</ul></div>
+</div>
+
+<h2 id="api-rules">API design rules (REST) – mandatory</h2>
+<div class="callout bad"><strong>Every endpoint follows these rules.</strong> The parts that can be checked by machine are enforced by
+<code>ApiConventionTests</code> against the real endpoint table: versioned path, kebab-case resource segments, REST verbs only, explicit
+access (<code>RequirePermission</code> / <code>RequireAuthorization</code> / <code>AllowAnonymous</code>). The rest is checked in review (<a href="../decisions/0008-api-versioning-and-rest.md">ADR 0008</a>).</div>
+<h3>Versioning</h3>
+<ul class="must">
+<li>The major version is in the path: <code>/api/v{n}/…</code> (<code>ApiVersions.Current</code>). Only <code>/health/*</code> is unversioned.</li>
+<li>Within a version, changes are additive only: new endpoints, new <em>optional</em> request fields, new response fields. Clients ignore unknown fields.</li>
+<li>A breaking change (removed/renamed field, new required field, changed type, meaning or status code, changed URL) creates <code>v{n+1}</code>, mapped next to <code>v{n}</code>.</li>
+<li>An old version is announced deprecated (release notes + <code>Deprecation</code> / <code>Sunset</code> headers) and kept for at least one release cycle.</li>
+<li>Error codes are part of the contract: never reuse a code for another meaning.</li>
+</ul>
+<h3>Resources and verbs</h3>
+<table>
+<tr><th>Operation</th><th>Request</th><th>Success</th><th>Typical failures</th></tr>
+<tr><td>List (collection)</td><td><code>GET /api/v1/sample/requests?search=&amp;status=&amp;page=1&amp;pageSize=20&amp;sort=-createdAt</code></td><td><code>200</code> <code>{ items, total, page, pageSize }</code></td><td><code>400 common.invalid_sort</code></td></tr>
+<tr><td>Read one</td><td><code>GET /api/v1/sample/requests/{id}</code></td><td><code>200</code> resource</td><td><code>404 sample.not_found</code></td></tr>
+<tr><td>Create</td><td><code>POST /api/v1/sample/requests</code></td><td><code>201</code> + <code>Location</code> + resource</td><td><code>400 validation</code> with field errors, <code>409</code> conflict</td></tr>
+<tr><td>Replace / update</td><td><code>PUT /api/v1/sample/requests/{id}</code> (full) or <code>PATCH</code> (partial)</td><td><code>200</code> resource</td><td><code>400</code>, <code>404</code>, <code>409</code>/<code>412</code> concurrency</td></tr>
+<tr><td>Delete</td><td><code>DELETE /api/v1/sample/requests/{id}</code></td><td><code>204</code></td><td><code>404</code></td></tr>
+<tr><td>Command that is not CRUD</td><td><code>POST /api/v1/platform/users/{id}/unlock</code> (noun sub-resource of the action)</td><td><code>200</code> result or <code>204</code></td><td><code>404</code>, <code>409</code></td></tr>
+<tr><td>Long-running work</td><td><code>POST …/exports</code></td><td><code>202</code> + <code>Location</code> of a status resource</td><td></td></tr>
+</table>
+<div class="grid-2">
+<div class="card">
+<ul class="must">
+<li>Resources are plural nouns in kebab-case: <code>/sample/requests</code>, <code>/platform/users/{id}/roles</code>. At most one nested level under a parent.</li>
+<li>JSON in and out, camelCase properties, enums as strings, dates as ISO-8601 UTC (<code>2026-12-07T10:00:00Z</code>), ids as GUIDs, money as decimals.</li>
+<li><code>GET</code>, <code>PUT</code> and <code>DELETE</code> are idempotent and <code>GET</code> has no side effects.</li>
+<li>Every growing collection is paged on the server and returns <code>PagedResult&lt;T&gt;</code>; the server caps <code>pageSize</code> (100).</li>
+<li>Sorting with <code>sort=field</code> / <code>sort=-field</code> against a whitelist; filtering with named query parameters.</li>
+<li>Errors are RFC 7807 <code>application/problem+json</code> with a stable <code>code</code> and, for validation, <code>errors: { field: [codes] }</code>.</li>
+<li>Status codes mean what HTTP says: 400 invalid input, 401 not signed in, 403 no permission, 404 not found (also for records the caller may not see), 409 conflict, 423 account locked, 429 rate limited, 503 dependency down.</li>
+<li>Each endpoint has <code>WithTags</code> (OpenAPI grouping) and declares who may call it.</li>
+</ul></div>
+<div class="card">
+<ul class="mustnot">
+<li>No verbs in paths (<code>/getUsers</code>, <code>/createRequest</code>, <code>/deleteItem</code>) and no upper case or underscores.</li>
+<li>No <code>GET</code> that changes state; no body on <code>GET</code>/<code>DELETE</code>.</li>
+<li>No <code>200</code> with <code>{ success: false }</code>: failures use the status code and a problem body.</li>
+<li>No unbounded lists and no client-side paging of server collections.</li>
+<li>No entities (EF classes) in responses: return DTO records.</li>
+<li>No secrets, tokens or personal data in URLs or query strings (they end up in logs).</li>
+<li>No breaking change inside a released version.</li>
+<li>No stack traces or exception messages in responses.</li>
+</ul></div>
+</div>
+
+<h2 id="ai-rules">AI &amp; LLM rules</h2>
+<div class="callout bad"><strong>The LLM never calls the database directly.</strong> It has no connection string, no SQL tool and no DbContext. It only receives text the application chose to give it and returns text or a proposal that application code validates. The architecture test <code>Ai_code_does_not_touch_the_database_files_or_processes</code> fails the build if code in an AI assembly references EF Core, SqlClient, Npgsql, <code>System.Data</code>, <code>System.IO.File</code> or <code>System.Diagnostics.Process</code>.</div>
+<div class="grid-2">
+<div class="card">
+<ul class="must">
+<li>All model calls go through <code>ILlmGateway</code> in the API; nothing else creates an HTTP client to a model.</li>
+<li>Models run on-prem only (loopback or <code>Llm:OnPremHosts</code>). The startup check refuses any other host.</li>
+<li>The system prompt is a constant in code. User and document text only go in user messages, clearly delimited.</li>
+<li>Data sent to the model is filtered by the <em>caller's</em> permissions first: the model never sees what the user may not see.</li>
+<li>Model output is untrusted: validate structure (JSON schema), length and values before use; show it as text.</li>
+<li>A model "action" is a proposal. A person confirms it, then normal module code with normal permission checks performs it, and the audit records the person.</li>
+<li>Every call has a profile with a token budget, timeout and concurrency limit; streaming endpoints honour cancellation.</li>
+<li>Log metadata only: caller, profile, model, tokens, duration, outcome.</li>
+<li>The feature works (degraded) when the model is down: a clear <code>ai.unavailable</code> message, no crash.</li>
+</ul></div>
+<div class="card">
+<ul class="mustnot">
+<li>No model-generated SQL, LINQ or scripts executed, ever.</li>
+<li>No database, file-system, shell or network tools handed to the model ("function calling" only to read-only, permission-checked application services, reviewed in an ADR).</li>
+<li>No cloud LLM APIs (OpenAI, Azure OpenAI, Anthropic, Google …) and no telemetry to them.</li>
+<li>No prompts, answers or personal data in logs, traces or metrics.</li>
+<li>No user text concatenated into the system prompt.</li>
+<li>No secrets, connection strings or tokens in any prompt.</li>
+<li>No automatic decisions about people (approval, rejection, scoring) without a human in the loop.</li>
+<li>No model URL, key or prompt in the frontend.</li>
+<li>No training or fine-tuning on production data without a data-protection review.</li>
+</ul></div>
+</div>
+
+<h2 id="security">Security considerations</h2>
+<table>
+<tr><th>Area</th><th>What the template does</th><th>What you must keep doing</th></tr>
+<tr><td>Authentication</td><td>Platform JWT (HS256, 15 min) signed with <code>Identity:Tokens:SigningKey</code> (≥ 32 bytes, refused in production if missing or the dev key). Separate step tokens. Rotating refresh cookie with reuse detection.</td><td>Keep the signing key in a vault; rotate it per installation; never extend token lifetimes to "fix" UX.</td></tr>
+<tr><td>Local accounts</td><td>PBKDF2 (ASP.NET Core hasher), policy (length, classes, user name, common list), history, expiry, lockout, same response for unknown users, admin-issued one-time passwords, forced change.</td><td>Keep at least one break-glass admin; require TOTP for admin roles (<code>RequireForRoles</code>).</td></tr>
+<tr><td>Second factor</td><td>iauth e-mail OTP (Server / Required / Disabled), local TOTP (RFC 6238, secrets encrypted with Data Protection), single-use recovery codes, rate-limited verification.</td><td>Persist the Data Protection key ring (<code>DataProtection:KeysPath</code>) and back it up; losing it invalidates TOTP secrets.</td></tr>
+<tr><td>Authorization</td><td>Deny by default (fallback policy), permissions per endpoint, roles mapped to permissions in configuration, roles never taken from the identity provider.</td><td>Add a test for every new permission; check ownership for record-level access.</td></tr>
+<tr><td>Input</td><td>Server-side validation with field codes; EF parameterizes queries; JSON size limits; AI message length limit.</td><td>Validate every DTO; never build SQL strings; cap list sizes and page sizes.</td></tr>
+<tr><td>Transport &amp; browser</td><td>HTTPS + HSTS outside Development, security headers, CORS allow-list, <code>__Host-</code> SameSite=Strict cookie.</td><td>Terminate TLS with a trusted certificate; add a CSP for the portal at the web server.</td></tr>
+<tr><td>Brute force &amp; abuse</td><td>Rate limit on <code>/auth/*</code>, lockout, AI bulkhead.</td><td>Put the API behind the organization's WAF / reverse proxy.</td></tr>
+<tr><td>Secrets &amp; config</td><td>Startup safety rules: dev keys, InMemory database, Mock iauth, fake LLM and non-local LLM hosts are refused in production.</td><td>Use environment variables or a vault; never commit <code>appsettings.Production.json</code> with secrets.</td></tr>
+<tr><td>Logging &amp; audit</td><td>Audit log table (who/what/when), sign-in events, no passwords, codes, tokens or prompts in logs.</td><td>Ship logs to the SIEM; keep audit retention as policy requires.</td></tr>
+<tr><td>Supply chain</td><td>Central package versions, lock to known versions, vendored internal packages, licence policy.</td><td>Run <code>dotnet list package --vulnerable</code> and <code>npm audit</code> in CI; update monthly.</td></tr>
+<tr><td>Data protection</td><td>Personal data minimised in tokens (id, name, roles, permissions).</td><td>Classify data per module; encrypt sensitive columns; define retention and deletion.</td></tr>
+</table>
+
+<h2 id="practices">Design best practices</h2>
+<div class="grid-2">
+<div class="card"><h3>Architecture</h3>
+<ul>
+<li>Start as a modular monolith; split a module into a service only when it needs independent scaling or release (ADR first).</li>
+<li>Design module boundaries around business capabilities, not technical layers.</li>
+<li>Keep contracts small and stable; prefer queries returning DTOs over exposing entities.</li>
+<li>For work across modules, prefer in-process domain events with an outbox over direct writes.</li>
+<li>Version the public API (<code>/api/v{n}</code>) and follow the <a href="#api-rules">REST rules</a>; never break a released contract.</li>
+<li>Write an ADR for every significant decision (new dependency, new pattern, exception to a rule).</li>
+</ul></div>
+<div class="card"><h3>Code</h3>
+<ul>
+<li>Small vertical slices: endpoint → service → DbContext; no repository over EF without a reason.</li>
+<li>Async all the way with <code>CancellationToken</code>; <code>AsNoTracking</code> for reads; project to DTOs.</li>
+<li>Page every list (server-side), index what you filter and sort on.</li>
+<li>Options classes with validation instead of reading <code>IConfiguration</code> in services.</li>
+<li>Tests: an API test for each endpoint's happy path and permission check; an architecture test for each rule.</li>
+<li>Time from <code>TimeProvider</code>, ids from <code>Guid.CreateVersion7()</code>, money as <code>decimal</code>.</li>
+</ul></div>
+<div class="card"><h3>Frontend</h3>
+<ul>
+<li>One feature folder per area with its own API service; core holds cross-cutting code only.</li>
+<li>Typed reactive forms; server errors mapped onto fields (<code>applyServerErrors</code>).</li>
+<li>Signals for state; no global store until one is needed.</li>
+<li>Check every page in Arabic, English, light and dark, and at 800 px width.</li>
+<li>Accessible: labels for inputs, <code>aria-label</code> on icon buttons, keyboard reachable dialogs.</li>
+</ul></div>
+<div class="card"><h3>Operations</h3>
+<ul>
+<li>Health endpoints: <code>/health/live</code> (process) and <code>/health/ready</code> (database).</li>
+<li>Migrations run as a pipeline step (<code>migrate</code> command), not by the web process in production.</li>
+<li>Same build for every environment; differences only in configuration.</li>
+<li>Structured logs with correlation ids; dashboards for errors, latency and LLM usage.</li>
+<li>Back up the database and the Data Protection key ring together.</li>
+</ul></div>
+</div>
+
+<h2 id="checklist">Review checklist</h2>
+<div class="card">
+<ul class="must">
+<li>Build is clean (0 warnings) and all tests pass: <code>dotnet test backend/Skeleton.slnx</code>, <code>npx ng build</code>, <code>npm test</code>.</li>
+<li>New endpoints follow the <a href="#api-rules">API rules</a>: versioned path, plural kebab-case nouns, correct verbs and status codes, paged collections, problem details; no breaking change in a released version.</li>
+<li>New endpoints have a permission, validation, error codes, translations and tests.</li>
+<li>New tables are in the module's schema with migrations for every selected engine.</li>
+<li>No module reaches into another module; no AI code reaches data stores.</li>
+<li>No secrets, prompts or personal data in code, config or logs.</li>
+<li>New packages are licence-checked and centrally versioned.</li>
+<li>UI checked in Arabic (RTL) and English, light and dark.</li>
+<li>Docs updated: this page if the architecture changed, an ADR if a decision was made, the setup guide if a prerequisite changed.</li>
+</ul>
+</div>
+<p class="muted">Related: <a href="../SETUP_GUIDE.html">Setup guide</a> · <a href="../SECURITY_CONSIDERATIONS.md">Security considerations</a> · <a href="../error-codes.md">Error codes</a> · <a href="../decisions/README.md">Decisions</a></p>
+</main>
+</div>
+</body>
+</html>

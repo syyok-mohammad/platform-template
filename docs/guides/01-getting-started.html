@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>01 Getting started</title><link rel="stylesheet" href="../assets/docs.css"></head>
+<body><div class="layout">
+<nav class="toc"><a class="title" href="index.html">Guides</a>
+<a href="01-getting-started.html">01 Getting started</a><a href="02-adding-a-module.html">02 Adding a module</a><a href="03-sign-in-and-security.html">03 Sign-in &amp; security</a><a href="04-ai-features.html">04 AI features</a>
+<div class="group">Reference</div><a href="../SETUP_GUIDE.html">Setup guide</a><a href="../architecture/index.html">Architecture &amp; rules</a></nav>
+<main>
+<header class="hero"><h1>01 Getting started</h1><p>A tour of what the template gives you. Run it first with the <a href="../SETUP_GUIDE.html">setup guide</a>.</p></header>
+<h2>Sign in</h2>
+<p>Local: <code>admin</code> / <code>Change-Me-Dev-2026!</code> (enrol TOTP when asked). Organization (mock): <code>dev.gm</code>, any password, OTP <code>123456</code>.</p>
+<h2>Sample pages</h2>
+<table>
+<tr><th>Page</th><th>Route</th><th>Shows how to</th></tr>
+<tr><td>Requests list</td><td><code>/requests</code></td><td>lazy PrimeNG table with server paging/sorting, search, filter, tags, row actions, confirm dialog</td></tr>
+<tr><td>Request details</td><td><code>/requests/:id</code></td><td>read-only layout, field list, timeline, side cards, edit/delete by permission</td></tr>
+<tr><td>Request form</td><td><code>/requests/new</code>, <code>/requests/:id/edit</code></td><td>typed reactive form with every common PrimeNG input, client + server validation, sections, sticky actions</td></tr>
+<tr><td>Dashboard</td><td><code>/dashboard</code></td><td>KPI tiles and line/doughnut/bar/pie/polar charts that follow language, RTL and theme</td></tr>
+<tr><td>AI assistant</td><td><code>/assistant</code></td><td>streaming chat over SSE through the gateway</td></tr>
+<tr><td>Users &amp; roles</td><td><code>/admin/users</code></td><td>admin actions, dialogs, one-time secrets</td></tr>
+<tr><td>My account</td><td><code>/account</code></td><td>password change and TOTP enrolment with QR code</td></tr>
+</table>
+<h2>Languages and themes</h2>
+<p>The top bar switches العربية/English (direction flips, dates and numbers follow the locale) and light/dark. Every page must work in all four combinations.</p>
+<h2>UI test checklist</h2>
+<ul class="must"><li>Create, edit and delete a request; see the dashboard change.</li><li>Sort and page the list; search by reference.</li><li>Submit the empty form and read the errors in both languages.</li><li>Create a local user; sign in as that user; change the temporary password.</li></ul>
+</main></div></body></html>

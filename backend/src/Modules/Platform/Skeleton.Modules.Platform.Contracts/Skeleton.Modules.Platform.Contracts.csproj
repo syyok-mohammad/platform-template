@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What other modules and integrations may use from the Platform module: identity-provider contract, notifications. No implementation. -->
+</Project>

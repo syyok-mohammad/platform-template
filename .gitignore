@@ -1,0 +1,32 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+*.swp
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+artifacts/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Personal Claude Code settings; never commit
+.claude/settings.local.json
+
+# Secrets: never commit
+*.pfx
+*.pem
+*.key
+appsettings.*.local.json
+.env
+
+# Runtime state of local hosts (data-protection keys, uploads)
+backend/src/Hosts/*/data/

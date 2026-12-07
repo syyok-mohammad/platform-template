@@ -1,0 +1,284 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Platform engineering",
+  "classifications": [
+    "Web",
+    "Platform",
+    "Modular Monolith",
+    "Angular",
+    "AI"
+  ],
+  "identity": "Platform.Starter.Template",
+  "name": "Platform skeleton (.NET 10 modular monolith + Angular 21 + docs)",
+  "description": "Backend (modular monolith, SQL Server and/or PostgreSQL), Angular 21 + PrimeNG portal (Arabic/English), docs, local-LLM gateway and iauth integration, with switchable features.",
+  "shortName": "platform-starter",
+  "sourceName": "Skeleton",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "symbols": {
+    "database": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "Both",
+      "description": "Database engine(s) the project supports.",
+      "choices": [
+        {
+          "choice": "SqlServer",
+          "description": "SQL Server only"
+        },
+        {
+          "choice": "PostgreSql",
+          "description": "PostgreSQL only"
+        },
+        {
+          "choice": "Both",
+          "description": "Both; chosen per installation by Database:Provider"
+        }
+      ]
+    },
+    "UseSqlServer": {
+      "type": "computed",
+      "value": "(database == \"SqlServer\" || database == \"Both\")"
+    },
+    "UsePostgreSql": {
+      "type": "computed",
+      "value": "(database == \"PostgreSql\" || database == \"Both\")"
+    },
+    "iauth": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include the iauth integration (AD sign-in, e-mail OTP, SSO, directory, e-mail)."
+    },
+    "UseIauth": {
+      "type": "computed",
+      "value": "(iauth)"
+    },
+    "iauthOtp": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "Server",
+      "description": "iauth e-mail OTP: follow iauth's client setting, always require it, or never ask.",
+      "choices": [
+        {
+          "choice": "Server",
+          "description": "Follow iauth's RequireOtp for this client"
+        },
+        {
+          "choice": "Required",
+          "description": "Always ask for the OTP"
+        },
+        {
+          "choice": "Disabled",
+          "description": "Never ask (iauth client must have RequireOtp=false)"
+        }
+      ]
+    },
+    "localAccounts": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Local accounts kept by the platform (break-glass admin, users without a directory account)."
+    },
+    "totp": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Authenticator-app (TOTP) second factor for local accounts."
+    },
+    "ai": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include the local-LLM gateway and the AI assistant module."
+    },
+    "UseAi": {
+      "type": "computed",
+      "value": "(ai)"
+    },
+    "frontend": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include the Angular 21 portal."
+    },
+    "DbProviderValue": {
+      "type": "generated",
+      "generator": "switch",
+      "replaces": "\"SqlServer\" /*db-provider*/",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "string",
+        "cases": [
+          {
+            "condition": "(database == \"PostgreSql\")",
+            "value": "\"PostgreSql\""
+          },
+          {
+            "condition": "(true)",
+            "value": "\"SqlServer\""
+          }
+        ]
+      }
+    },
+    "DefaultProviderValue": {
+      "type": "generated",
+      "generator": "switch",
+      "replaces": "\"iauth\" /*default-provider*/",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "string",
+        "cases": [
+          {
+            "condition": "(iauth)",
+            "value": "\"iauth\""
+          },
+          {
+            "condition": "(true)",
+            "value": "\"local\""
+          }
+        ]
+      }
+    },
+    "LocalAccountsValue": {
+      "type": "generated",
+      "generator": "switch",
+      "replaces": "true /*local-accounts*/",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "string",
+        "cases": [
+          {
+            "condition": "(localAccounts || !iauth)",
+            "value": "true"
+          },
+          {
+            "condition": "(true)",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    "TotpValue": {
+      "type": "generated",
+      "generator": "switch",
+      "replaces": "true /*totp*/",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "string",
+        "cases": [
+          {
+            "condition": "(totp)",
+            "value": "true"
+          },
+          {
+            "condition": "(true)",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    "IauthOtpValue": {
+      "type": "generated",
+      "generator": "switch",
+      "replaces": "\"Server\" /*iauth-otp*/",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "string",
+        "cases": [
+          {
+            "condition": "(iauthOtp == \"Required\")",
+            "value": "\"Required\""
+          },
+          {
+            "condition": "(iauthOtp == \"Disabled\")",
+            "value": "\"Disabled\""
+          },
+          {
+            "condition": "(true)",
+            "value": "\"Server\""
+          }
+        ]
+      }
+    },
+    "LowerName": {
+      "type": "generated",
+      "generator": "casing",
+      "parameters": {
+        "source": "name",
+        "toLower": true
+      },
+      "replaces": "skeleton"
+    }
+  },
+  "sources": [
+    {
+      "exclude": [
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**",
+        "**/node_modules/**",
+        "**/.angular/**",
+        "**/dist/**",
+        "**/.vs/**",
+        "**/TestResults/**",
+        ".template.config/**",
+        ".git/**",
+        "**/*.user",
+        "backend/src/Hosts/*/data/**",
+        ".claude/settings.local.json",
+        "TEMPLATE.md",
+        "TEMPLATE_GUIDE.html",
+        "pack/**",
+        "artifacts/**",
+        ".github/workflows/publish-template.yml"
+      ],
+      "modifiers": [
+        {
+          "condition": "(!UseSqlServer)",
+          "exclude": [
+            "backend/src/Modules/*/*.Migrations.SqlServer/**",
+            "deploy/sql/sqlserver/**"
+          ]
+        },
+        {
+          "condition": "(!UsePostgreSql)",
+          "exclude": [
+            "backend/src/Modules/*/*.Migrations.PostgreSql/**",
+            "deploy/sql/postgresql/**"
+          ]
+        },
+        {
+          "condition": "(!UseIauth)",
+          "exclude": [
+            "backend/src/Integrations/**",
+            "backend/packages/**",
+            "backend/tests/Skeleton.Api.Tests/IauthTests.cs"
+          ]
+        },
+        {
+          "condition": "(!UseAi)",
+          "exclude": [
+            "backend/src/BuildingBlocks/Skeleton.BuildingBlocks.AI/**",
+            "backend/src/Modules/Assistant/**",
+            "backend/tests/Skeleton.Api.Tests/AssistantTests.cs"
+          ]
+        },
+        {
+          "condition": "(!frontend)",
+          "exclude": [
+            "frontend/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    {
+      "path": "backend/Skeleton.slnx"
+    }
+  ],
+  "postActions": []
+}

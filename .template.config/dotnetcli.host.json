@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json.schemastore.org/dotnetcli.host",
+  "symbolInfo": {
+    "database": { "longName": "database", "shortName": "db" },
+    "iauth": { "longName": "iauth", "shortName": "" },
+    "iauthOtp": { "longName": "iauth-otp", "shortName": "" },
+    "localAccounts": { "longName": "local-accounts", "shortName": "" },
+    "totp": { "longName": "totp", "shortName": "" },
+    "ai": { "longName": "ai", "shortName": "" },
+    "frontend": { "longName": "frontend", "shortName": "" }
+  }
+}

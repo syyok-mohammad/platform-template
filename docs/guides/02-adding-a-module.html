@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>02 Adding a module</title><link rel="stylesheet" href="../assets/docs.css"></head>
+<body><div class="layout">
+<nav class="toc"><a class="title" href="index.html">Guides</a>
+<a href="01-getting-started.html">01 Getting started</a><a href="02-adding-a-module.html">02 Adding a module</a><a href="03-sign-in-and-security.html">03 Sign-in &amp; security</a><a href="04-ai-features.html">04 AI features</a>
+<div class="group">Reference</div><a href="../SETUP_GUIDE.html">Setup guide</a><a href="../architecture/index.html">Architecture &amp; rules</a></nav>
+<main>
+<header class="hero"><h1>02 Adding a module</h1><p>A module is a business capability with its own schema, endpoints, permissions and pages.</p></header>
+<ol class="steps">
+<li><strong>Scaffold</strong>: <code>./tools/new-module.ps1 -Name Inventory</code> copies the Sample module to <code>Skeleton.Modules.Inventory</code> (+ Contracts, + migrations per engine), renames it and adds the projects to the solution.</li>
+<li><strong>Register</strong> it in <code>Program.cs</code> (<code>new InventoryModule()</code>) and add <code>"inventory": { "Enabled": true }</code> under <code>Modules</code>.</li>
+<li><strong>Model</strong> the entities in the module's DbContext (schema <code>inventory</code>); then add migrations for each engine (see the setup guide).</li>
+<li><strong>Endpoints</strong> under <code>/inventory/…</code> following the <a href="../architecture/index.html#api-rules">API rules</a>: plural nouns, paged lists (<code>PageQuery</code>, <code>ToPagedAsync</code>), sort whitelists, 201 + Location, problems with codes, <code>RequirePermission</code>.</li>
+<li><strong>Permissions</strong> <code>inventory.read</code>, <code>inventory.write</code>; map them to roles in <code>Identity:Roles</code> (Member gets all non-platform permissions by default).</li>
+<li><strong>Contracts</strong>: only what other modules need, as interfaces + DTOs.</li>
+<li><strong>Tests</strong>: API tests for happy path, validation, permission and paging. The convention and architecture tests check the rest automatically.</li>
+<li><strong>Portal</strong>: <code>features/inventory/</code> with an API service, lazy routes with <code>permissionGuard</code>, a nav item in <code>core/navigation/workspaces.ts</code>, keys in <code>en.json</code> and <code>ar.json</code>.</li>
+<li><strong>Docs</strong>: error codes, a guide, an ADR if you decided something.</li>
+</ol>
+<div class="callout warn">Do not read another module's tables. Ask for a contract interface instead.</div>
+</main></div></body></html>

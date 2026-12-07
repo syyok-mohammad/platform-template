@@ -1,0 +1,261 @@
+{
+  "common": {
+    "refresh": "Refresh",
+    "view": "View",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "save": "Save",
+    "back": "Back",
+    "confirm": "Please confirm",
+    "yes": "Yes",
+    "no": "No",
+    "none": "None",
+    "done": "Done",
+    "actions": "Actions",
+    "error": "Something went wrong. Please try again.",
+    "offline": "The server cannot be reached.",
+    "not_found": "Not found.",
+    "invalid_sort": "The requested sort order is not supported."
+  },
+  "nav": {
+    "main": "Main",
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "requests": "Requests",
+    "newRequest": "New request",
+    "assistant": "AI assistant",
+    "administration": "Administration",
+    "users": "Users & roles"
+  },
+  "shell": {
+    "toggleMenu": "Toggle menu",
+    "theme": "Light / dark",
+    "account": "My account",
+    "signOut": "Sign out"
+  },
+  "login": {
+    "subtitle": "Sign in to continue",
+    "userName": "User name",
+    "password": "Password",
+    "signIn": "Sign in",
+    "codeSent": "We sent a verification code to {{destination}}.",
+    "verify": "Verify",
+    "resend": "Send a new code",
+    "totpPrompt": "Enter the 6-digit code from your authenticator app, or one of your recovery codes.",
+    "enrollPrompt": "Scan the QR code with an authenticator app (Microsoft or Google Authenticator), then enter the first code it shows.",
+    "firstCode": "6-digit code",
+    "confirm": "Confirm",
+    "changePrompt": "You must choose a new password before you continue.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "policy": "At least {{minimumLength}} characters, {{requiredCharacterClasses}} of: upper case, lower case, digit, symbol. Not one of your last {{passwordHistory}} passwords.",
+    "save": "Save and continue",
+    "recoveryPrompt": "Save these recovery codes somewhere safe. Each works once if you lose your phone. They will not be shown again.",
+    "continue": "I saved them, continue"
+  },
+  "auth": {
+    "invalid_credentials": "Wrong user name or password.",
+    "invalid_code": "The code is not valid.",
+    "step_expired": "This step expired. Please sign in again.",
+    "provider_unavailable": "The sign-in service is not available. Please try later.",
+    "session_expired": "Your session expired. Please sign in again.",
+    "sso_unavailable": "Single sign-on is not available.",
+    "account_disabled": "This account is disabled.",
+    "unknown_provider": "This sign-in option is not available.",
+    "locked_out": "Too many attempts. The account is locked for a while.",
+    "password_rejected": "The new password was not accepted."
+  },
+  "password": {
+    "too_short": "The password is too short.",
+    "character_classes": "Use more kinds of characters (upper, lower, digit, symbol).",
+    "contains_user_name": "The password must not contain the user name.",
+    "common": "This password is too common.",
+    "reused": "You used this password recently.",
+    "current_wrong": "The current password is wrong."
+  },
+  "user": {
+    "name_invalid": "User name: 3–64 letters, digits, '.', '_' or '-'.",
+    "name_taken": "This user name is taken.",
+    "display_name_required": "Display name is required.",
+    "unknown_role": "Unknown role.",
+    "not_found": "User not found.",
+    "cannot_disable_self": "You cannot disable your own account.",
+    "cannot_remove_own_admin": "You cannot remove your own administrator role.",
+    "local_disabled": "Local accounts are switched off."
+  },
+  "two_factor": {
+    "disabled": "Two-factor authentication is switched off.",
+    "already_enabled": "Two-factor authentication is already on."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid e-mail address.",
+    "max_length": "Too long.",
+    "min": "Must not be negative.",
+    "range": "Out of range.",
+    "pattern": "Invalid format.",
+    "invalid": "Invalid value.",
+    "max_items": "Too many items."
+  },
+  "home": {
+    "welcome": "Welcome, {{name}}",
+    "intro": "This is your platform starter. Replace this page with your own home.",
+    "dashboardHint": "Charts built with PrimeNG and Chart.js.",
+    "requestsHint": "Listing, details and a complete form.",
+    "assistantHint": "Chat with the local AI model.",
+    "features": "Enabled features"
+  },
+  "requests": {
+    "title": "Service requests",
+    "subtitle": "Sample module: listing with search, filter, sorting and paging.",
+    "new": "New request",
+    "search": "Search title or reference",
+    "allStatuses": "All statuses",
+    "reference": "Reference",
+    "titleField": "Title",
+    "category": "Category",
+    "priority": "Priority",
+    "status": "Status",
+    "progress": "Progress",
+    "cost": "Estimated cost",
+    "created": "Created",
+    "updated": "Updated",
+    "empty": "No requests yet.",
+    "deleteConfirm": "Delete request {{reference}}?",
+    "deleted": "Request deleted.",
+    "requestedBy": "requested by",
+    "description": "Description",
+    "channel": "Channel",
+    "dueDate": "Due date",
+    "tags": "Tags",
+    "notify": "Notify me by e-mail",
+    "contactEmail": "Contact e-mail",
+    "contactPhone": "Contact phone",
+    "lifecycle": "Lifecycle"
+  },
+  "sample": {
+    "not_found": "The request was not found."
+  },
+  "form": {
+    "newTitle": "New service request",
+    "editTitle": "Edit service request",
+    "subtitle": "Sample of a complete PrimeNG form with validation.",
+    "sectionDetails": "Request details",
+    "sectionPlanning": "Planning",
+    "sectionContact": "Contact",
+    "choose": "Choose…",
+    "chooseTags": "Choose tags",
+    "confirm": "I confirm the information is correct.",
+    "confirmRequired": "Please confirm.",
+    "reset": "Reset",
+    "fixErrors": "Please correct the highlighted fields.",
+    "saved": "Request {{reference}} saved."
+  },
+  "enums": {
+    "category": {
+      "Access": "Access",
+      "Hardware": "Hardware",
+      "Software": "Software",
+      "Data": "Data",
+      "Other": "Other"
+    },
+    "priority": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "Critical": "Critical"
+    },
+    "status": {
+      "Draft": "Draft",
+      "Submitted": "Submitted",
+      "InProgress": "In progress",
+      "Completed": "Completed",
+      "Rejected": "Rejected"
+    }
+  },
+  "channels": {
+    "portal": "Portal",
+    "email": "E-mail",
+    "phone": "Phone",
+    "walkIn": "Walk-in"
+  },
+  "tags": {
+    "urgent": "Urgent",
+    "vip": "VIP",
+    "it": "IT",
+    "finance": "Finance",
+    "hr": "HR",
+    "security": "Security",
+    "audit": "Audit"
+  },
+  "charts": {
+    "title": "Dashboard",
+    "subtitle": "Request statistics from the sample module.",
+    "demo": "No requests yet: showing demo data.",
+    "total": "Total requests",
+    "open": "Open",
+    "completionRate": "Completion rate",
+    "cost": "Estimated cost (SAR)",
+    "perMonth": "Requests per month",
+    "byStatus": "By status",
+    "byCategory": "By category",
+    "byPriority": "By priority",
+    "categoryPolar": "Category spread",
+    "requests": "Requests"
+  },
+  "assistant": {
+    "title": "AI assistant",
+    "subtitle": "Answers come from the organization's local model ({{provider}}).",
+    "clear": "Clear",
+    "empty": "Ask anything. Your question stays inside the organization.",
+    "placeholder": "Type a message… (Shift+Enter for a new line)",
+    "send": "Send",
+    "disabled": "The AI assistant is switched off on this installation.",
+    "notice": "AI answers can be wrong. Check important facts."
+  },
+  "ai": {
+    "unavailable": "The AI model is not available right now.",
+    "too_long": "The message is too long.",
+    "disabled": "AI is switched off."
+  },
+  "users": {
+    "title": "Users & roles",
+    "subtitle": "Accounts from every provider. Roles are kept by the platform.",
+    "newLocal": "New local account",
+    "userName": "User name",
+    "name": "Name",
+    "displayName": "Display name",
+    "displayNameAr": "Arabic name",
+    "email": "E-mail",
+    "provider": "Provider",
+    "roles": "Roles",
+    "status": "Status",
+    "lastSignIn": "Last sign-in",
+    "active": "Active",
+    "disabled": "Disabled",
+    "editRoles": "Edit roles",
+    "resetPassword": "Reset password",
+    "unlock": "Unlock",
+    "resetTwoFactor": "Reset two-factor",
+    "disable": "Disable",
+    "enable": "Enable",
+    "temporaryPassword": "Temporary password",
+    "temporaryPasswordHint": "Give this password to the user through a safe channel. It is shown once and must be changed at first sign-in.",
+    "search": "Search name, user name or e-mail"
+  },
+  "account": {
+    "title": "My account",
+    "profile": "Profile",
+    "signedInWith": "Signed in with",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed. Other sessions were signed out.",
+    "twoFactor": "Authenticator app",
+    "twoFactorOn": "Two-factor is on",
+    "twoFactorOff": "Add a second factor to protect your account.",
+    "enableTwoFactor": "Set up authenticator app"
+  },
+  "directory": {
+    "unavailable": "The people directory is not available."
+  }
+}

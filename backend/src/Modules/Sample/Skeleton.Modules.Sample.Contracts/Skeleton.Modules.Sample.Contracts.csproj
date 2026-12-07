@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Public face of the Sample module for other modules (queries and integration events). Keep it small and stable. -->
+</Project>

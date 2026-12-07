@@ -1,0 +1,55 @@
+# Template repository only (excluded from generated projects).
+# Push a tag like v1.2.0 -> the template is tested, packed as Platform.Starter.Templates 1.2.0 and published to GitHub Packages.
+name: publish-template
+
+on:
+  push:
+    tags: [ 'v*.*.*' ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version (e.g. 1.2.0)
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+
+      - name: Version
+        id: v
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then v="${{ inputs.version }}"; else v="${GITHUB_REF_NAME#v}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Test the template solution
+        run: dotnet test backend/Skeleton.slnx -c Release
+
+      - name: Pack
+        run: dotnet pack pack/Platform.Starter.Templates.csproj -c Release -p:Version=${{ steps.v.outputs.version }} -o artifacts
+
+      - name: Smoke test the package (full and minimal variants)
+        run: |
+          hive="$RUNNER_TEMP/hive"
+          dotnet new install artifacts/*.nupkg --debug:custom-hive "$hive"
+          dotnet new platform-starter -n Try.Full -o "$RUNNER_TEMP/full" --debug:custom-hive "$hive"
+          dotnet new platform-starter -n Try.Min -o "$RUNNER_TEMP/min" -db PostgreSql --iauth false --ai false --totp false --frontend false --debug:custom-hive "$hive"
+          dotnet test "$RUNNER_TEMP/full/backend/Try.Full.slnx"
+          dotnet test "$RUNNER_TEMP/min/backend/Try.Min.slnx"
+
+      - name: Publish to GitHub Packages
+        run: >
+          dotnet nuget push artifacts/*.nupkg
+          --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          --api-key "${{ secrets.GITHUB_TOKEN }}"
+          --skip-duplicate
+
+      - uses: actions/upload-artifact@v4
+        with: { name: template-package, path: artifacts/*.nupkg }

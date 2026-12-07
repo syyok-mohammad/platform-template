@@ -1,0 +1,32 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; block-size: 100%; }
+body {
+  font-family: var(--app-font);
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+html[lang='ar'] body { font-family: var(--app-font-ar); }
+h1 { font-size: 1.5rem; margin: .25rem 0; font-weight: 650; }
+h2 { font-size: 1.1rem; margin: 0 0 1rem; font-weight: 600; }
+h3 { font-size: 1rem; margin: 0 0 .75rem; font-weight: 600; }
+a { color: var(--app-primary); }
+code { font-family: ui-monospace, Consolas, monospace; }
+
+.muted { color: var(--app-muted); }
+.small { font-size: .85em; }
+.center { text-align: center; }
+.prewrap { white-space: pre-wrap; }
+.mt-2 { margin-block-start: .5rem; }
+.mt-3 { margin-block-start: 1rem; }
+.mt-4 { margin-block-start: 1.5rem; }
+.mb-2 { margin-block-end: .5rem; }
+.mb-3 { margin-block-end: 1rem; }
+.error-text { color: var(--app-danger); }
+.app-spacer { flex: 1; }
+.num { text-align: end; font-variant-numeric: tabular-nums; }
+
+/* Icons that point "forward" (arrows, send) mirror in RTL. */
+[dir='rtl'] .flip-rtl .p-button-icon, [dir='rtl'] .flip-rtl.pi { transform: scaleX(-1); }

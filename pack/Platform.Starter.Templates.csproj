@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Packs the whole repository as a dotnet new template package (one template: platform-starter).
+      dotnet pack pack/Platform.Starter.Templates.csproj -c Release -p:Version=1.0.0 -o artifacts
+    Users then run "dotnet new install Platform.Starter.Templates" (see TEMPLATE.md for private feeds).
+  -->
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <PackageId>Platform.Starter.Templates</PackageId>
+    <Version>1.0.0</Version>
+    <Title>platform-starter: .NET 10 modular monolith + Angular 21 + docs</Title>
+    <Authors>Platform engineering</Authors>
+    <Description>dotnet new template: .NET 10 modular monolith (SQL Server / PostgreSQL), Angular 21 + PrimeNG portal (Arabic/English), iauth sign-in, local accounts with TOTP, local-LLM gateway, docs and CI. Usage: dotnet new platform-starter -n Company.Product</Description>
+    <PackageTags>dotnet-new;templates;modular-monolith;angular;primeng;iauth;llm</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/syyok-mohammad/platform-template</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/syyok-mohammad/platform-template</PackageProjectUrl>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <NoWarn>$(NoWarn);NU5110;NU5111;NU5128</NoWarn>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <TemplateRoot>$(MSBuildThisFileDirectory)..</TemplateRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Everything a project needs; never build output, dependencies, local data, VCS files or the packaging itself. -->
+    <Content Include="$(TemplateRoot)/**/*"
+             Exclude="$(TemplateRoot)/**/bin/**;$(TemplateRoot)/**/obj/**;$(TemplateRoot)/**/node_modules/**;$(TemplateRoot)/**/.angular/**;
+                      $(TemplateRoot)/**/dist/**;$(TemplateRoot)/**/.vs/**;$(TemplateRoot)/**/TestResults/**;$(TemplateRoot)/**/*.user;
+                      $(TemplateRoot)/.git/**;$(TemplateRoot)/.claude/**;$(TemplateRoot)/pack/**;$(TemplateRoot)/artifacts/**;
+                      $(TemplateRoot)/backend/src/Hosts/*/data/**"
+             PackagePath="content/platform-starter/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <Compile Remove="**/*" />
+  </ItemGroup>
+</Project>

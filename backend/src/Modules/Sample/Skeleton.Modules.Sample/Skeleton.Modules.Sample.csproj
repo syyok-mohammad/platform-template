@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Sample business module: a complete vertical slice (entity, validation, endpoints, permissions, audit, statistics for charts).
+    Copy it to start a new module (tools/new-module.ps1), then delete it.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Skeleton.Modules.Sample.Contracts/Skeleton.Modules.Sample.Contracts.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Skeleton.BuildingBlocks/Skeleton.BuildingBlocks.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Skeleton.BuildingBlocks.Persistence/Skeleton.BuildingBlocks.Persistence.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Skeleton.Api.Tests" />
+  </ItemGroup>
+</Project>

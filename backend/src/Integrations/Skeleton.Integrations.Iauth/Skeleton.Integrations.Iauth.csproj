@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    iauth integration (ADR 0005): identity provider (AD password, OTP by e-mail, browser SSO), people directory and e-mail through iauth.
+    SASO.InternalAuth.Client comes from packages/vendored (nuget.config); source: the iauth repository (publish-packages.ps1).
+  -->
+  <ItemGroup>
+    <PackageReference Include="SASO.InternalAuth.Client" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/Platform/Skeleton.Modules.Platform.Contracts/Skeleton.Modules.Platform.Contracts.csproj" />
+    <ProjectReference Include="../../BuildingBlocks/Skeleton.BuildingBlocks/Skeleton.BuildingBlocks.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Skeleton.Api.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- AI assistant module: chat over the LLM gateway (local model). Shows how a module uses ILlmGateway. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../BuildingBlocks/Skeleton.BuildingBlocks/Skeleton.BuildingBlocks.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Skeleton.BuildingBlocks.AI/Skeleton.BuildingBlocks.AI.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Platform module: users, roles and permissions, sign-in (external providers + local accounts with TOTP), tokens, audit, features. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Skeleton.Modules.Platform.Contracts/Skeleton.Modules.Platform.Contracts.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Skeleton.BuildingBlocks/Skeleton.BuildingBlocks.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Skeleton.BuildingBlocks.Persistence/Skeleton.BuildingBlocks.Persistence.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Skeleton.Api.Tests" />
+    <InternalsVisibleTo Include="Skeleton.Modules.Platform.Migrations.SqlServer" />
+    <InternalsVisibleTo Include="Skeleton.Modules.Platform.Migrations.PostgreSql" />
+  </ItemGroup>
+</Project>

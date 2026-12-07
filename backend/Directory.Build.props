@@ -1,0 +1,14 @@
+<Project>
+  <!-- Shared build settings for every .NET project (src and tests). Warnings are errors: keep the build clean. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Company>Skeleton</Company>
+    <Product>Skeleton</Product>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

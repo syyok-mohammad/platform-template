@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skeleton – Setup guide (development)</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <a class="title" href="#top">Setup guide</a>
+  <div class="group">Before you start</div>
+  <a href="#prerequisites">Prerequisites</a>
+  <a href="#check">Check your machine</a>
+  <div class="group">Run</div>
+  <a href="#create">1. Create the project</a>
+  <a href="#backend">2. Run the backend</a>
+  <a href="#frontend">3. Run the portal</a>
+  <a href="#signin">4. Sign in</a>
+  <a href="#tests">5. Build and test</a>
+  <div class="group">Switch to real services</div>
+  <a href="#database">SQL Server / PostgreSQL</a>
+  <a href="#migrations">Migrations</a>
+  <a href="#llm">Local LLM (Ollama)</a>
+  <a href="#iauth">iauth (Remote)</a>
+  <a href="#switches">Feature switches</a>
+  <div class="group">Help</div>
+  <a href="#urls">Ports and URLs</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+</nav>
+<main id="top">
+<header class="hero">
+  <h1>Setup guide – development environment</h1>
+  <p>From an empty machine to the API, the portal and the tests running locally. The default needs only the .NET SDK and Node.js: database,
+     iauth and AI run in-process (in-memory database, iauth mock, fake model). Real services are switched on one by one.</p>
+</header>
+
+<h2 id="prerequisites">Prerequisites</h2>
+<table>
+<tr><th>Tool</th><th>Version</th><th>Needed for</th><th></th></tr>
+<tr><td>.NET SDK</td><td>10.0.100 or later</td><td>backend build, tests, <code>dotnet new</code></td><td><span class="badge bad">required</span></td></tr>
+<tr><td>Node.js (LTS)</td><td>22.x or 24.x</td><td>portal (Angular 21)</td><td><span class="badge bad">required</span></td></tr>
+<tr><td>npm</td><td>10 or later (ships with Node)</td><td>portal packages</td><td><span class="badge bad">required</span></td></tr>
+<tr><td>Git</td><td>2.40+</td><td>source control</td><td><span class="badge bad">required</span></td></tr>
+<tr><td>IDE</td><td>Visual Studio 2026, Rider 2025.3+ or VS Code (C# Dev Kit, Angular Language Service)</td><td>editing, debugging</td><td><span class="badge">recommended</span></td></tr>
+<tr><td>Docker Desktop (or Podman)</td><td>current</td><td>SQL Server / PostgreSQL / Ollama containers</td><td><span class="badge">optional</span></td></tr>
+<tr><td>SQL Server</td><td>2019+ (Developer or Express), or the container</td><td><code>Database:Provider=SqlServer</code></td><td><span class="badge">optional</span></td></tr>
+<tr><td>PostgreSQL</td><td>15+, or the container</td><td><code>Database:Provider=PostgreSql</code></td><td><span class="badge">optional</span></td></tr>
+<tr><td>Ollama</td><td>0.6+ (or llama.cpp server / LM Studio)</td><td><code>Llm:Provider=Local</code>; ~6 GB disk and 8 GB RAM for <code>qwen3:8b</code></td><td><span class="badge">optional</span></td></tr>
+<tr><td>An authenticator app</td><td>Microsoft / Google Authenticator</td><td>TOTP enrolment of the dev admin</td><td><span class="badge">when TOTP is on</span></td></tr>
+<tr><td>Network access</td><td>nuget.org, registry.npmjs.org (or internal mirrors)</td><td>package restore; iauth URL for Remote mode</td><td><span class="badge bad">required</span></td></tr>
+</table>
+<div class="callout">The iauth client packages are vendored in <code>backend/packages/vendored</code> and picked up by <code>backend/nuget.config</code>; no extra feed is needed.</div>
+
+<h2 id="check">Check your machine</h2>
+<pre><code>dotnet --version          # 10.0.x
+node --version            # v22.x or v24.x
+npm --version             # 10.x or later
+docker --version          # optional</code></pre>
+
+<h2 id="create">1. Create the project</h2>
+<p>Install the template once (from a clone of the template repository), then create a project. Every option has a default; run
+<code>dotnet new platform-starter --help</code> to list them.</p>
+<pre><code>dotnet new install C:\path\to\prj-template
+dotnet new platform-starter -n Acme.Inventory -o acme-inventory `
+  --database Both `          # SqlServer | PostgreSql | Both
+  --iauth true `             # iauth integration
+  --iauth-otp Server `       # Server | Required | Disabled
+  --local-accounts true `    # local users (break-glass admin, users without AD)
+  --totp true `              # authenticator-app second factor for local users
+  --ai true `                # local-LLM gateway + assistant module
+  --frontend true            # Angular portal
+cd acme-inventory
+git init; git add .; git commit -m "Create from platform-starter"</code></pre>
+<p class="muted">The name replaces <code>Skeleton</code> in every namespace, project and file name (<code>Acme.Inventory.Api</code>, <code>Acme.Inventory.Modules.Sample</code>, …).</p>
+
+<h2 id="backend">2. Run the backend</h2>
+<pre><code>cd backend
+dotnet tool restore                                   # dotnet-ef, pinned in .config/dotnet-tools.json
+dotnet build Acme.Inventory.slnx                      # must end with 0 warnings
+dotnet run --project src/Hosts/Acme.Inventory.Api     # http://localhost:5080</code></pre>
+<p>Development settings (<code>appsettings.Development.json</code>): in-memory database created on start, dev admin seeded, iauth in Mock mode,
+fake LLM, CORS for <code>http://localhost:4200</code>. Check it is up: <a href="http://localhost:5080/health/live">http://localhost:5080/health/live</a>;
+the OpenAPI document (Development only) is at <code>/openapi/v1.json</code>.</p>
+
+<h2 id="frontend">3. Run the portal</h2>
+<pre><code>cd frontend/portal
+npm ci            # or npm install the first time
+npm start         # http://localhost:4200, proxies /api to http://localhost:5080</code></pre>
+
+<h2 id="signin">4. Sign in</h2>
+<table>
+<tr><th>Account</th><th>How</th></tr>
+<tr><td>Local dev admin</td><td>Choose <em>Local account</em>: <code>admin</code> / <code>Change-Me-Dev-2026!</code>. With TOTP on, <code>PlatformAdmin</code> must enrol:
+scan the QR code, enter the code, store the recovery codes. Change the password under <em>My account</em> if you like.</td></tr>
+<tr><td>iauth mock personas</td><td>Choose <em>Organization account</em>: one of the mock personas <code>dev.gm</code> (seeded as <code>PlatformAdmin</code>),
+<code>dev.manager</code> or <code>dev.user</code> (role <code>Member</code>), any password, then OTP <code>123456</code>. <code>dev.nohr</code> and
+<code>dev.hrdown</code> simulate HR problems. Your own personas: <code>InternalAuthClient:MockPersonasPath</code>.</td></tr>
+</table>
+<p>Then try the sample pages: <em>Requests</em> (list, details, form), <em>Dashboard</em> (charts), <em>AI assistant</em>, <em>Users &amp; roles</em>; switch
+العربية / English and light / dark in the top bar.</p>
+
+<h2 id="tests">5. Build and test</h2>
+<pre><code>cd backend;            dotnet test Acme.Inventory.slnx     # API tests + architecture + API convention tests
+cd frontend/portal;    npx ng build; npm test</code></pre>
+<div class="callout ok">Run both before every pull request. CI (<code>.github/workflows/ci.yml</code>) runs the same commands.</div>
+
+<h2 id="database">SQL Server / PostgreSQL</h2>
+<p>Start a database (or use an installed one), then point the API at it. Keep connection strings out of committed files: use
+<code>dotnet user-secrets</code> (the API project has a <code>UserSecretsId</code>) or environment variables.</p>
+<pre><code>docker compose -f deploy/docker-compose.yml up -d sqlserver     # or: postgres
+
+cd backend/src/Hosts/Acme.Inventory.Api
+# SQL Server
+dotnet user-secrets set "Database:Provider" "SqlServer"
+dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost,1433;Database=acme_inventory;User Id=sa;Password=Dev-Only-Passw0rd!;TrustServerCertificate=True"
+# PostgreSQL
+dotnet user-secrets set "Database:Provider" "PostgreSql"
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=acme_inventory;Username=app;Password=Dev-Only-Passw0rd!"</code></pre>
+<p class="muted">User secrets override <code>appsettings.Development.json</code>. <code>MigrateOnStartup</code> is on in Development, so the schemas are created on the next run.
+To go back to the in-memory database: <code>dotnet user-secrets clear</code>.</p>
+
+<h2 id="migrations">Migrations</h2>
+<p>Each module has one migrations project per engine. After changing a module's entities, add a migration to <strong>each</strong> engine you keep:</p>
+<pre><code>cd backend
+dotnet ef migrations add AddDueDate --project src/Modules/Sample/Acme.Inventory.Modules.Sample.Migrations.SqlServer --startup-project src/Modules/Sample/Acme.Inventory.Modules.Sample.Migrations.SqlServer
+dotnet ef migrations add AddDueDate --project src/Modules/Sample/Acme.Inventory.Modules.Sample.Migrations.PostgreSql --startup-project src/Modules/Sample/Acme.Inventory.Modules.Sample.Migrations.PostgreSql
+
+dotnet run --project src/Hosts/Acme.Inventory.Api -- migrate          # apply, then exit
+dotnet run --project src/Hosts/Acme.Inventory.Api -- create-admin --user ops.admin   # break-glass local admin</code></pre>
+
+<h2 id="llm">Local LLM (Ollama)</h2>
+<pre><code>ollama pull qwen3:8b                 # or the container: docker compose -f deploy/docker-compose.yml up -d ollama
+dotnet user-secrets set "Llm:Provider" "Local"      # default BaseUrl http://localhost:11434/v1, model from Llm:Profiles:Default:Model</code></pre>
+<ul>
+<li>vLLM / llama.cpp: set <code>Llm:Provider</code> (<code>Vllm</code> or <code>Local</code>) and <code>Llm:BaseUrl</code>. A host other than localhost must be added to <code>Llm:OnPremHosts</code>, or the API refuses to start.</li>
+<li>Choose a smaller model (e.g. <code>qwen3:4b</code>) on laptops without a GPU; set it in <code>Llm:Profiles:Default:Model</code>.</li>
+<li>Back to the fake model: <code>dotnet user-secrets remove "Llm:Provider"</code>.</li>
+</ul>
+
+<h2 id="iauth">iauth (Remote)</h2>
+<ol class="steps">
+<li>Ask the iauth administrators to register a client (<code>ClientId</code>), its allowed origins and whether it requires OTP.</li>
+<li>Set the client: <code>dotnet user-secrets set "InternalAuthClient:Mode" "Remote"</code>, <code>"InternalAuthClient:ClientId" "&lt;id&gt;"</code> and the base URL if it differs.</li>
+<li>Provide the secret as the environment variable <code>IAUTH_CLIENT_SECRET</code> (never in a file in the repository).</li>
+<li>Choose the OTP mode (<code>Identity:Iauth:Otp</code>) and the features (<code>Identity:Iauth:Features:Sso|Directory|Notifications</code>).</li>
+</ol>
+
+<h2 id="switches">Feature switches</h2>
+<table>
+<tr><th>Setting</th><th>Values</th><th>Effect</th></tr>
+<tr><td><code>Database:Provider</code></td><td>SqlServer · PostgreSql · InMemory</td><td>database engine (InMemory: Development only)</td></tr>
+<tr><td><code>Identity:Iauth:Enabled</code></td><td>true · false</td><td>organization sign-in</td></tr>
+<tr><td><code>Identity:Iauth:Otp</code></td><td>Server · Required · Disabled</td><td>e-mail OTP after the AD password</td></tr>
+<tr><td><code>Identity:Iauth:Features:*</code></td><td>Sso · Directory · Notifications</td><td>browser SSO, people search, e-mail through iauth</td></tr>
+<tr><td><code>Identity:Local:Enabled</code> / <code>ShowOnSignIn</code></td><td>true · false</td><td>local accounts; hide the option from the sign-in page</td></tr>
+<tr><td><code>Identity:Local:TwoFactor:Enabled</code></td><td>true · false</td><td>TOTP for local accounts</td></tr>
+<tr><td><code>Identity:Local:TwoFactor:RequireForRoles</code></td><td>role list</td><td>roles that must enrol</td></tr>
+<tr><td><code>Llm:Enabled</code>, <code>Llm:Provider</code></td><td>Fake · Local · Vllm</td><td>AI gateway</td></tr>
+<tr><td><code>Modules:&lt;name&gt;:Enabled</code></td><td>true · false</td><td>switch a module (API and menu) on or off</td></tr>
+</table>
+
+<h2 id="urls">Ports and URLs</h2>
+<table>
+<tr><th>What</th><th>URL</th></tr>
+<tr><td>Portal</td><td><code>http://localhost:4200</code></td></tr>
+<tr><td>API</td><td><code>http://localhost:5080/api/v1</code> · health <code>/health/live</code>, <code>/health/ready</code> · OpenAPI <code>/openapi/v1.json</code> (Development)</td></tr>
+<tr><td>SQL Server / PostgreSQL</td><td><code>localhost:1433</code> / <code>localhost:5432</code></td></tr>
+<tr><td>Ollama</td><td><code>http://localhost:11434/v1</code></td></tr>
+</table>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<tr><th>Symptom</th><th>Cause and fix</th></tr>
+<tr><td>API stops at start with "Unsafe configuration: …"</td><td>A production-unsafe setting outside Development (dev signing key, InMemory, Mock iauth, Fake LLM, non-local LLM host). Fix the setting named in the message, or set <code>ASPNETCORE_ENVIRONMENT=Development</code> locally.</td></tr>
+<tr><td>Portal shows "The server cannot be reached"</td><td>The API is not running on port 5080, or <code>proxy.conf.json</code> was changed.</td></tr>
+<tr><td>CORS error</td><td>You opened the portal on another origin; add it to <code>Cors:Origins</code>.</td></tr>
+<tr><td>TOTP code always invalid</td><td>The PC or phone clock is off; sync time. Recovery codes still work.</td></tr>
+<tr><td>TOTP secrets lost after restart</td><td>The Data Protection key ring changed; keep <code>data/keys</code> (or <code>DataProtection:KeysPath</code>).</td></tr>
+<tr><td>"The AI model is not available"</td><td>Ollama not running or model not pulled: <code>ollama list</code>; check <code>Llm:BaseUrl</code>.</td></tr>
+<tr><td>Restore fails for <code>SASO.InternalAuth.*</code></td><td>Run restore from <code>backend/</code> so <code>nuget.config</code> and the vendored folder are used.</td></tr>
+<tr><td><code>dotnet ef</code> not found</td><td><code>dotnet tool restore</code> in <code>backend/</code>.</td></tr>
+<tr><td>Login with <code>admin</code> fails</td><td>The dev admin is seeded only in Development, and only when local accounts are on.</td></tr>
+</table>
+<p class="muted">Next: <a href="architecture/index.html">Architecture and rules</a> · <a href="guides/index.html">Guides</a> · <a href="decisions/README.md">Decisions</a></p>
+</main>
+</div>
+</body>
+</html>

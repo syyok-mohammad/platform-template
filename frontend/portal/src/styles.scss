@@ -1,0 +1,7 @@
+/* Global styles. Design tokens first; every layout rule uses logical properties (margin-inline, inset-inline...) so RTL works by html[dir]. */
+@use 'primeicons/primeicons.css';
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/shell';
+@use 'styles/components';
+@use 'styles/pages';

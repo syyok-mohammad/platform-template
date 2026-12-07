@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- PostgreSql migrations of the Platform module. Add one with: dotnet ef migrations add <Name> (run from this folder). -->
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Skeleton.Modules.Platform/Skeleton.Modules.Platform.csproj" />
+  </ItemGroup>
+</Project>

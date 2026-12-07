@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>04 AI features</title><link rel="stylesheet" href="../assets/docs.css"></head>
+<body><div class="layout">
+<nav class="toc"><a class="title" href="index.html">Guides</a>
+<a href="01-getting-started.html">01 Getting started</a><a href="02-adding-a-module.html">02 Adding a module</a><a href="03-sign-in-and-security.html">03 Sign-in &amp; security</a><a href="04-ai-features.html">04 AI features</a>
+<div class="group">Reference</div><a href="../SETUP_GUIDE.html">Setup guide</a><a href="../architecture/index.html">Architecture &amp; rules</a></nav>
+<main>
+<header class="hero"><h1>04 AI features</h1><p>Use the local model safely through <code>ILlmGateway</code>.</p></header>
+<pre><code>var request = new LlmRequest(
+    [new(LlmRole.System, SystemPrompt),            // constant in code
+     new(LlmRole.User, $"&lt;document&gt;{text}&lt;/document&gt;")], // data the user may see, delimited
+    "Default") { Caller = "inventory.summarize" };
+var answer = await llm.CompleteAsync(request, ct);  // LlmUnavailableException → 503 ai.unavailable</code></pre>
+<ul class="must"><li>Fetch the data in your module with the user's permissions, then pass text to the gateway.</li>
+<li>Treat the answer as untrusted text; validate JSON output against a schema before use.</li>
+<li>If the model proposes a change, show it to the user; apply it through normal endpoints.</li>
+<li>Add a profile in <code>Llm:Profiles</code> when a feature needs its own model, budget or concurrency.</li></ul>
+<ul class="mustnot"><li>No DbContext, SQL, file or process access in AI code (the build fails).</li><li>No user text in system prompts; no prompts in logs.</li><li>No cloud model endpoints.</li></ul>
+<p>Full rules: <a href="../architecture/index.html#ai-rules">architecture – AI &amp; LLM rules</a>.</p>
+</main></div></body></html>

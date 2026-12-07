@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>platform-starter – Developer guide</title>
+<style>
+/* Shared style of the HTML docs (architecture, setup guide, feature guides). No external fonts or scripts: works offline. */
+:root {
+  --bg: #f6f8fc; --surface: #fff; --text: #0f172a; --muted: #5b6b82; --border: #e2e8f0; --primary: #1d4ed8; --primary-soft: #eff6ff;
+  --ok: #15803d; --ok-soft: #ecfdf3; --warn: #b45309; --warn-soft: #fffbeb; --bad: #b91c1c; --bad-soft: #fef2f2; --code: #0b1220;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b1220; --surface: #111a2e; --text: #e2e8f0; --muted: #94a3b8; --border: #1e293b; --primary: #60a5fa; --primary-soft: rgba(96,165,250,.12);
+    --ok-soft: rgba(21,128,61,.15); --warn-soft: rgba(180,83,9,.15); --bad-soft: rgba(185,28,28,.15); }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.6 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; }
+nav.toc { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 1.5rem 1rem; border-inline-end: 1px solid var(--border); background: var(--surface); }
+nav.toc .title { font-weight: 700; margin-bottom: 1rem; display: block; color: var(--text); text-decoration: none; }
+nav.toc a { display: block; padding: .3rem .6rem; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: .92rem; }
+nav.toc a:hover { background: var(--primary-soft); color: var(--primary); }
+nav.toc .group { margin-top: 1rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-inline-start: .6rem; }
+main { padding: 2rem 3rem 5rem; max-width: 1150px; }
+header.hero { margin-bottom: 2rem; }
+header.hero h1 { font-size: 2rem; margin: 0 0 .25rem; }
+header.hero p { color: var(--muted); margin: 0; font-size: 1.05rem; }
+h2 { font-size: 1.4rem; margin: 2.75rem 0 1rem; padding-top: .5rem; border-top: 1px solid var(--border); }
+h3 { font-size: 1.1rem; margin: 1.75rem 0 .6rem; }
+a { color: var(--primary); }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .88em; background: var(--primary-soft); padding: .1em .35em; border-radius: 4px; }
+pre { background: var(--code); color: #e2e8f0; padding: 1rem 1.25rem; border-radius: 10px; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+pre code { background: none; padding: 0; color: inherit; }
+table { width: 100%; border-collapse: collapse; margin: .75rem 0 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+th, td { text-align: start; padding: .55rem .8rem; border-bottom: 1px solid var(--border); vertical-align: top; font-size: .92rem; }
+th { background: var(--primary-soft); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.3rem; margin: 1rem 0; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav.toc { position: static; height: auto; } main { padding: 1.5rem; } .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+.callout { border-inline-start: 4px solid var(--primary); background: var(--primary-soft); padding: .8rem 1rem; border-radius: 8px; margin: 1rem 0; }
+.callout.ok { border-color: var(--ok); background: var(--ok-soft); }
+.callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+.callout.bad { border-color: var(--bad); background: var(--bad-soft); }
+.must, .mustnot { list-style: none; padding: 0; margin: .5rem 0; }
+.must li, .mustnot li { padding: .5rem .75rem .5rem 2.2rem; position: relative; border-bottom: 1px dashed var(--border); }
+.must li::before { content: '✔'; position: absolute; inset-inline-start: .7rem; color: var(--ok); font-weight: 700; }
+.mustnot li::before { content: '✖'; position: absolute; inset-inline-start: .7rem; color: var(--bad); font-weight: 700; }
+.badge { display: inline-block; font-size: .72rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary); white-space: nowrap; }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.bad { background: var(--bad-soft); color: var(--bad); }
+.diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 820px; height: auto; }
+.steps { counter-reset: step; list-style: none; padding: 0; }
+.steps > li { counter-increment: step; position: relative; padding: .2rem 0 1rem 2.6rem; }
+.steps > li::before { content: counter(step); position: absolute; inset-inline-start: 0; top: 0; width: 1.8rem; height: 1.8rem; border-radius: 50%;
+  background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+.muted { color: var(--muted); }
+kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35em; font-size: .85em; background: var(--surface); }
+
+h2, h3 { scroll-margin-top: 1rem; }
+a.card { color: inherit; text-decoration: none; }
+@media print { nav.toc { display: none; } .layout { display: block; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc"><a class="title" href="#top">Developer guide</a><div class="group">Start</div><a href="#overview">What you get</a><div class="group">Machine</div><a href="#machine">Set up the machine</a><div class="group">Template</div><a href="#install">Install the template</a><a href="#options">All template options</a><a href="#create">Create the project</a><div class="group">Run</div><a href="#try">Run it the first time</a><a href="#after-create">First hour on a new project</a><div class="group">Configure</div><a href="#settings">All run-time settings</a><a href="#how-to-set">How to set options</a><div class="group">Develop</div><a href="#feature">Build a feature end to end</a><a href="#services">Real database, LLM and iauth</a><a href="#daily">Daily workflow</a><a href="#join">Join an existing project</a><a href="#updates">When the template improves</a><a href="#maintain">Maintain the template</a><div class="group">Help</div><a href="#trouble">Troubleshooting</a><a href="#cheat">Cheat sheet</a></nav>
+<main id="top">
+<header class="hero">
+<h1>platform-starter – developer guide</h1>
+<p>New machine → template → running project → first feature, with every template option and run-time setting.
+.NET 10 · Angular 21 · PrimeNG 21 · SQL Server / PostgreSQL · iauth · local LLM.</p>
+</header>
+<h2 id="overview">1. What you get</h2>
+<p>The <strong>platform-starter</strong> template creates a complete, working solution in one command: code that already builds, has tests,
+signs users in and shows real pages, instead of an empty folder.</p>
+<div class="grid-3">
+<div class="card"><h3>Backend</h3>.NET 10 modular monolith: Platform module (users, roles, sign-in, audit), Sample module (complete CRUD example),
+Assistant module (AI chat). SQL Server and/or PostgreSQL. API, convention and architecture tests.</div>
+<div class="card"><h3>Portal</h3>Angular 21 + PrimeNG 21: sign-in, list, details, form, charts, AI chat, user admin and account pages.
+Arabic and English (right-to-left), light and dark.</div>
+<div class="card"><h3>Docs &amp; tooling</h3>Setup guide, architecture page with mandatory rules, decision records, guides, plan, session context,
+CI workflow, docker-compose, module generator.</div>
+</div>
+<h3>Which part do you need?</h3>
+<table><tr><th>You are…</th><th>Read</th></tr><tr><td>New to the team, new laptop</td><td><a href="#machine">Set up the machine</a> → <a href="#install">Install the template</a> → <a href="#try">Run it</a></td></tr><tr><td>Starting a new platform or tool</td><td><a href="#options">Choose the options</a> → <a href="#create">Create</a> → <a href="#after-create">First hour</a> → <a href="#feature">Build a feature</a></td></tr><tr><td>Configuring an installation</td><td><a href="#settings">All run-time settings</a> → <a href="#how-to-set">How to set them</a></td></tr><tr><td>Joining a project that already exists</td><td><a href="#machine">Set up the machine</a> → <a href="#join">Join an existing project</a></td></tr><tr><td>Maintaining the template</td><td><a href="#maintain">Maintain the template</a></td></tr></table>
+<div class="callout"><strong>Time needed:</strong> machine setup 30–60 minutes (mostly downloads) · creating and running a project 10 minutes ·
+first feature end to end about half a day.</div>
+<h2 id="machine">2. Set up the machine</h2>
+<p>Commands are for <strong>Windows 11</strong> in PowerShell (Windows Terminal, as your normal user; an administrator terminal only where noted).
+macOS and Linux: see <a href="#other-os">other operating systems</a>.</p>
+<h3>Tools</h3>
+<table><tr><th>Tool</th><th>Version</th><th>Why</th><th></th></tr><tr><td>.NET SDK</td><td>10.0.100+</td><td>build and run the backend, <code>dotnet new</code></td><td><span class="badge bad">required</span></td></tr><tr><td>Node.js LTS + npm</td><td>22.x or 24.x / npm 10+</td><td>build and run the portal</td><td><span class="badge bad">required</span></td></tr><tr><td>Git</td><td>2.40+</td><td>source control</td><td><span class="badge bad">required</span></td></tr><tr><td>Editor</td><td>VS Code, Visual Studio 2026 or Rider</td><td>editing and debugging</td><td><span class="badge bad">required</span></td></tr><tr><td>Docker Desktop</td><td>current (WSL 2)</td><td>SQL Server, PostgreSQL and Ollama containers</td><td><span class="badge">recommended</span></td></tr><tr><td>Ollama</td><td>0.6+</td><td>local LLM without Docker</td><td><span class="badge">optional</span></td></tr><tr><td>Authenticator app (phone)</td><td>Microsoft / Google Authenticator</td><td>TOTP of the dev admin</td><td><span class="badge">optional</span></td></tr><tr><td>Database tool</td><td>Azure Data Studio, SSMS, DBeaver, pgAdmin</td><td>inspect tables</td><td><span class="badge">optional</span></td></tr></table>
+<h3>Install with winget</h3>
+<pre><code>winget install --id Microsoft.DotNet.SDK.10 -e
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Git.Git -e
+winget install --id Microsoft.VisualStudioCode -e
+# optional
+winget install --id Docker.DockerDesktop -e        # restart Windows, then start Docker Desktop once
+winget install --id Ollama.Ollama -e</code></pre>
+<p class="muted">No winget or it is blocked? Use the installers from the official sites (dot.net, nodejs.org, git-scm.com, code.visualstudio.com,
+docker.com, ollama.com) or the company software centre. Reopen the terminal afterwards so <code>PATH</code> is refreshed.</p>
+<h3>One-time settings</h3>
+<pre><code># allow local scripts (tools/new-module.ps1, npm.ps1) for your user
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+
+# Git
+git config --global user.name  &quot;Your Name&quot;
+git config --global user.email &quot;you@example.org&quot;
+git config --global core.longpaths true
+git config --global init.defaultBranch main
+
+# Windows long paths (administrator PowerShell, once per machine)
+New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force
+
+# trust the ASP.NET Core development certificate
+dotnet dev-certs https --trust</code></pre>
+<h3>Company proxy or closed network</h3>
+<ul>
+<li><strong>Proxy</strong>: user environment variables <code>HTTPS_PROXY</code> / <code>HTTP_PROXY</code> (and <code>NO_PROXY=localhost,127.0.0.1</code>).</li>
+<li><strong>npm mirror</strong>: <code>npm config set registry https://&lt;internal-npm-mirror&gt;/</code></li>
+<li><strong>NuGet mirror</strong>: add it to <code>backend/nuget.config</code> of the project; keep the <code>vendored</code> source (iauth packages).</li>
+<li><strong>Container images</strong>: if Docker Hub / MCR are blocked, point the <code>image:</code> lines of <code>deploy/docker-compose.yml</code> to the internal registry.</li>
+</ul>
+<h3>Editor</h3>
+<pre><code>code --install-extension ms-dotnettools.csdevkit
+code --install-extension angular.ng-template
+code --install-extension editorconfig.editorconfig
+code --install-extension ms-azuretools.vscode-docker</code></pre>
+<p><strong>Visual Studio 2026</strong>: workload <em>ASP.NET and web development</em>; open <code>backend/&lt;Name&gt;.slnx</code>; run the portal from a terminal.
+<strong>Rider</strong>: open the <code>.slnx</code>; Angular support is built in.</p>
+<h3 id="verify-machine">Check</h3>
+<pre><code>dotnet --version     # 10.0.x
+node --version       # v22.x or v24.x
+npm --version        # 10.x+
+git --version
+docker version       # optional: Client and Server both answer
+ollama --version     # optional</code></pre>
+<h3 id="other-os">Other operating systems</h3>
+<table><tr><th></th><th>macOS (Homebrew)</th><th>Ubuntu / Debian</th></tr><tr><td>.NET 10</td><td><code>brew install --cask dotnet-sdk</code></td><td><code>sudo apt install dotnet-sdk-10.0</code> (Microsoft feed if missing)</td></tr><tr><td>Node LTS</td><td><code>brew install node@22</code></td><td><code>nvm install 22</code></td></tr><tr><td>Docker</td><td>Docker Desktop or Colima</td><td><code>sudo apt install docker.io docker-compose-v2</code></td></tr><tr><td>Ollama</td><td><code>brew install ollama</code></td><td><code>curl -fsSL https://ollama.com/install.sh | sh</code></td></tr><tr><td>Module script</td><td>PowerShell 7: <code>brew install powershell</code>, then <code>pwsh tools/new-module.ps1</code></td><td><code>sudo snap install powershell --classic</code></td></tr></table>
+<p class="muted">SQL Server images are x64 only: on Apple Silicon use PostgreSQL or Rosetta emulation in Docker Desktop.</p>
+<h2 id="install">3. Install the template</h2>
+<p>The template is published as the NuGet template package <strong>Platform.Starter.Templates</strong> on GitHub Packages
+(source: <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a>).</p>
+<h3>1. Create a GitHub token (once)</h3>
+<ol class="steps">
+<li>GitHub → <em>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token</em>.</li>
+<li>Scope <code>read:packages</code> (add <code>repo</code> if the repository is private). Set an expiry; if your organization uses SSO, click <em>Configure SSO → Authorize</em>.</li>
+<li>Copy the token. GitHub Packages needs it even to read; treat it like a password.</li>
+</ol>
+<h3>2. Add the feed and install</h3>
+<pre><code>dotnet nuget add source https://nuget.pkg.github.com/syyok-mohammad/index.json `
+  --name platform-template --username &lt;your-github-user&gt; --password &lt;token&gt;
+#   macOS / Linux: add --store-password-in-clear-text
+
+dotnet new install Platform.Starter.Templates
+dotnet new list platform-starter
+dotnet new platform-starter --help</code></pre>
+<table><tr><th>Task</th><th>Command</th></tr><tr><td>Install a specific version</td><td><code>dotnet new install Platform.Starter.Templates::1.2.0</code></td></tr><tr><td>Check for / apply updates</td><td><code>dotnet new update --check-only</code> · <code>dotnet new update</code></td></tr><tr><td>List installed templates</td><td><code>dotnet new uninstall</code> (without an argument)</td></tr><tr><td>Remove</td><td><code>dotnet new uninstall Platform.Starter.Templates</code></td></tr><tr><td>Token expired / 401</td><td><code>dotnet nuget update source platform-template --username &lt;user&gt; --password &lt;new token&gt;</code></td></tr></table>
+<h3>Alternative: install from source</h3>
+<p>Without a token or feed access (for example to try a branch):</p>
+<pre><code>git clone https://github.com/syyok-mohammad/platform-template.git
+dotnet new install .\platform-template            # keep the folder: the install points to it</code></pre>
+<h2 id="options">4. All template options</h2>
+<p>Options are chosen once, when the project is created. Options that <em>remove code</em> (<code>--iauth false</code>, <code>--ai false</code>,
+one database, <code>--frontend false</code>) are hard to undo; options that only set a <em>default value</em> can be changed later in configuration.</p>
+<h3>Standard <code>dotnet new</code> options</h3>
+<table><tr><th>Option</th><th>Meaning</th><th>Example</th></tr><tr><td><code>-n</code>, <code>--name</code></td><td>Product name in PascalCase with dots. Replaces <code>Skeleton</code> in every namespace, project, folder and file name; the lower-case form (<code>saso.inventory</code>) replaces <code>skeleton</code> in issuer, audience, cookie, storage keys, user-secrets id, iauth client id.</td><td><code>-n Saso.Inventory</code></td></tr><tr><td><code>-o</code>, <code>--output</code></td><td>Target folder (created). Without it: a folder named after <code>-n</code>.</td><td><code>-o inventory</code></td></tr><tr><td><code>--dry-run</code></td><td>Show what would be created; write nothing.</td><td></td></tr><tr><td><code>--force</code></td><td>Allow writing into a folder that has files (overwrites!).</td><td></td></tr><tr><td><code>-h</code>, <code>--help</code></td><td>List the options below with their defaults.</td><td></td></tr></table>
+<h3>Template options</h3>
+<table><tr><th>Option</th><th>Values (default <strong>bold</strong>)</th><th>What it changes in the generated project</th><th>Change later?</th></tr><tr><td><code>--database</code>, <code>-db</code></td><td><strong>Both</strong> · SqlServer · PostgreSql</td><td>Keeps the <code>*.Migrations.SqlServer</code> and/or <code>*.Migrations.PostgreSql</code> projects (and their solution entries, Api references, docker-compose service, <code>deploy/sql</code> folder, provider adapter code). Sets <code>Database:Provider</code> (Both → SqlServer).</td><td>Provider at run time: yes (among kept engines). Adding an engine later: create its migrations projects by hand.</td></tr><tr><td><code>--iauth</code></td><td><strong>true</strong> · false</td><td>false removes <code>src/Integrations/*.Iauth</code>, <code>packages/vendored</code>, the vendored NuGet source, iauth tests, <code>InternalAuthClient</code> and <code>Identity:Iauth</code> settings, and sets <code>Identity:DefaultProvider</code> to <code>local</code>.</td><td>Off at run time: <code>Identity:Iauth:Enabled=false</code>. Adding back: copy from a fresh project.</td></tr><tr><td><code>--iauth-otp</code></td><td><strong>Server</strong> · Required · Disabled</td><td>Sets <code>Identity:Iauth:Otp</code>. Server = follow iauth's <em>RequireOtp</em> for the client; Required = always ask for the e-mail code; Disabled = never (iauth must also have RequireOtp=false for the client).</td><td>Yes, setting.</td></tr><tr><td><code>--local-accounts</code></td><td><strong>true</strong> · false</td><td>Sets <code>Identity:Local:Enabled</code>. Code stays (always on when <code>--iauth false</code>, otherwise nobody could sign in).</td><td>Yes, setting.</td></tr><tr><td><code>--totp</code></td><td><strong>true</strong> · false</td><td>Sets <code>Identity:Local:TwoFactor:Enabled</code> (authenticator-app second factor for local accounts). Code stays.</td><td>Yes, setting.</td></tr><tr><td><code>--ai</code></td><td><strong>true</strong> · false</td><td>false removes <code>BuildingBlocks.AI</code>, the Assistant module, its tests and the <code>Llm</code> settings and the Ollama container. The portal hides the assistant page.</td><td>Off at run time: <code>Llm:Enabled=false</code>. Adding back: copy from a fresh project.</td></tr><tr><td><code>--frontend</code></td><td><strong>true</strong> · false</td><td>false removes <code>frontend/</code> and the frontend CI job (API-only services).</td><td>Copy <code>frontend/</code> from a fresh project with the same name.</td></tr></table>
+<h3>Recipes</h3>
+<table><tr><th>Scenario</th><th>Command</th></tr><tr><td>Everything (AD sign-in, both engines, AI, portal)</td><td><code>dotnet new platform-starter -n Saso.Inventory -o inventory</code></td></tr><tr><td>SQL Server shop, OTP always</td><td><code>dotnet new platform-starter -n Saso.Contracts -o contracts -db SqlServer --iauth-otp Required</code></td></tr><tr><td>PostgreSQL, AD sign-in without OTP, no AI</td><td><code>dotnet new platform-starter -n Saso.Survey -o survey -db PostgreSql --iauth-otp Disabled --ai false</code></td></tr><tr><td>Small team tool: local users only, no TOTP, no AI</td><td><code>dotnet new platform-starter -n Saso.Rota -o rota -db PostgreSql --iauth false --totp false --ai false</code></td></tr><tr><td>AD only (no local accounts in the sign-in page)</td><td><code>dotnet new platform-starter -n Saso.Hub -o hub --local-accounts false</code> (break-glass admin: <code>create-admin</code> command)</td></tr><tr><td>API-only service</td><td><code>dotnet new platform-starter -n Saso.Sync -o sync --frontend false --ai false</code></td></tr><tr><td>See the result first</td><td>add <code>--dry-run</code> to any of the above</td></tr></table>
+<h2 id="create">5. Create the project</h2>
+<pre><code>cd C:\Users\&lt;you&gt;\source\repos
+dotnet new platform-starter -n Saso.Inventory -o inventory
+cd inventory
+git init
+git add .
+git commit -m &quot;Create from platform-starter&quot;</code></pre>
+<h3>What you get</h3>
+<pre><code>inventory/
+├─ AGENTS.md, CLAUDE.md          rules for developers and coding agents
+├─ README.md
+├─ backend/
+│  ├─ Saso.Inventory.slnx        the solution
+│  ├─ Directory.Build.props      .NET 10, nullable, warnings are errors
+│  ├─ Directory.Packages.props   every NuGet version in one place
+│  ├─ nuget.config, packages/vendored/          (--iauth)
+│  ├─ src/BuildingBlocks/        kernel, persistence, AI gateway (--ai)
+│  ├─ src/Modules/Platform|Sample|Assistant/    Assistant: (--ai)
+│  ├─ src/Integrations/          iauth adapter (--iauth)
+│  ├─ src/Hosts/Saso.Inventory.Api/             Program.cs, appsettings*.json
+│  └─ tests/                     API, convention and architecture tests
+├─ frontend/portal/              Angular 21 workspace (--frontend)
+├─ docs/                         SETUP_GUIDE.html, architecture/, decisions/, guides/, …
+├─ deploy/                       docker-compose.yml, sql/
+├─ tools/new-module.ps1
+└─ .github/workflows/ci.yml</code></pre>
+<h2 id="try">6. Run it the first time</h2>
+<p>No database, iauth or model is needed: Development uses an in-memory database, the iauth mock and a fake model.</p>
+<ol class="steps">
+<li><strong>Backend</strong> (terminal 1)
+<pre><code>cd backend
+dotnet tool restore
+dotnet build Saso.Inventory.slnx                 # 0 Warning(s), 0 Error(s)
+dotnet run --project src/Hosts/Saso.Inventory.Api</code></pre>
+Wait for <code>Now listening on: http://localhost:5080</code>; check <code>http://localhost:5080/health/live</code>.</li>
+<li><strong>Portal</strong> (terminal 2)
+<pre><code>cd frontend/portal
+npm ci           # first time 1–3 minutes
+npm start        # http://localhost:4200</code></pre></li>
+<li><strong>Sign in</strong>
+<table><tr><th>Sign-in option</th><th>Credentials</th></tr><tr><td>Local account</td><td><code>admin</code> / <code>Change-Me-Dev-2026!</code> → scan the QR code, enter the code, keep the recovery codes (when TOTP is on).</td></tr><tr><td>Organization account (iauth mock)</td><td><code>dev.gm</code> (admin) · <code>dev.manager</code> / <code>dev.user</code> (member) · any password · OTP <code>123456</code>.</td></tr></table></li>
+<li><strong>Explore</strong>: Requests (list → details → edit), New request (complete form), Dashboard (charts), AI assistant, Users &amp; roles, My account; switch
+<em>العربية</em> and dark mode in the top bar.</li>
+<li><strong>Tests</strong>
+<pre><code>cd backend;          dotnet test Saso.Inventory.slnx
+cd frontend/portal;  npm test</code></pre></li>
+</ol>
+<h3>Debugging</h3>
+<ul>
+<li><strong>Visual Studio / Rider</strong>: startup project <code>Saso.Inventory.Api</code>, <kbd>F5</kbd>; keep <code>npm start</code> in a terminal.</li>
+<li><strong>VS Code</strong>: <em>Run and Debug → C#</em> → the Api project; portal in the browser DevTools (source maps on).</li>
+<li><strong>Hot reload</strong>: <code>dotnet watch --project src/Hosts/Saso.Inventory.Api</code>; the portal reloads by itself.</li>
+<li><strong>API exploration</strong>: <code>http://localhost:5080/openapi/v1.json</code> (Development) in Postman, Bruno or an <code>.http</code> file.</li>
+</ul>
+<h2 id="after-create">7. First hour on a new project</h2>
+<table><tr><th>#</th><th>Task</th><th>Where</th></tr><tr><td>1</td><td>Product name, browser title, logo</td><td><code>frontend/portal/src/environments/environment.ts</code> (<code>productName</code>), <code>src/index.html</code>, <code>public/favicon.svg</code></td></tr><tr><td>2</td><td>Brand colours</td><td><code>src/app/core/theme/preset.ts</code>, <code>src/styles/_tokens.scss</code></td></tr><tr><td>3</td><td>iauth client (if used)</td><td>register a client with the iauth team; set <code>InternalAuthClient:ClientId</code> and <code>Identity:Iauth:ClientId</code></td></tr><tr><td>4</td><td>First administrators</td><td><code>Identity:SeedRoles</code>, e.g. <code>{ "first.admin": [ "PlatformAdmin" ] }</code></td></tr><tr><td>5</td><td>Describe the product and plan</td><td><code>docs/session-context/RESUME_HERE.md</code>, <code>docs/implementation-plan/</code></td></tr><tr><td>6</td><td>Push and enable CI</td><td><code>.github/workflows/ci.yml</code> (or the same steps in Azure DevOps)</td></tr><tr><td>7</td><td>Read the rules once</td><td><code>docs/architecture/index.html</code>: Must / must not, API design rules, AI rules</td></tr></table>
+<div class="callout">Keep the <strong>Sample</strong> module as the reference until your first real module works, then remove it: its folder, solution entries,
+Api project references, <code>new SampleModule()</code> in <code>Program.cs</code>, <code>Modules:sample</code>, portal <code>features/sample</code>,
+its routes and menu entries, and the <code>requests.*</code>, <code>form.*</code>, <code>charts.*</code> translations.</div>
+<h2 id="settings">8. All run-time settings</h2>
+<p>Every setting of the API, with its default and when to change it. Section names are JSON paths in <code>appsettings.json</code>; as environment
+variables use <code>__</code> instead of <code>:</code> (<code>Identity__Local__Enabled=false</code>). Items marked with a template option exist only
+when that option was on.</p>
+
+<h3 id="set-host">Host and environment</h3>
+<table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>ASPNETCORE_ENVIRONMENT</code> (env var)</td><td><code>Development</code> via launchSettings</td><td><code>Development</code> enables dev conveniences (in-memory DB, dev admin, OpenAPI, mock, fake model). Anything else turns on the startup safety rules.</td></tr><tr><td><code>ASPNETCORE_URLS</code> (env var)</td><td><code>http://localhost:5080</code> (launchSettings)</td><td>Listen addresses.</td></tr><tr><td><code>Logging:LogLevel:*</code></td><td>Information / Warning</td><td>Log levels per category.</td></tr><tr><td><code>AllowedHosts</code></td><td><code>*</code></td><td>Host header filter; set the real host names in production.</td></tr><tr><td><code>Cors:Origins</code></td><td><code>[]</code> (dev: <code>http://localhost:4200</code>)</td><td>Browser origins allowed to call the API with credentials.</td></tr><tr><td><code>DataProtection:KeysPath</code></td><td>empty → <code>data/keys</code> beside the app</td><td>Key ring that encrypts TOTP secrets. Persistent and backed up in production.</td></tr></table>
+
+<h3 id="set-db">Database</h3>
+<table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>Database:Provider</code></td><td>from <code>--database</code> (dev: <code>InMemory</code>)</td><td><code>SqlServer</code> · <code>PostgreSql</code> · <code>InMemory</code> (Development only).</td></tr><tr><td><code>ConnectionStrings:Default</code></td><td>—</td><td>Connection string; wins over <code>Database:ConnectionString</code>. From user secrets, environment or vault only.</td></tr><tr><td><code>Database:ConnectionString</code></td><td>empty</td><td>Alternative place for the connection string (do not commit a real one).</td></tr><tr><td><code>Database:CommandTimeoutSeconds</code></td><td>30</td><td>SQL command timeout.</td></tr><tr><td><code>Database:MigrateOnStartup</code></td><td><code>false</code> (dev: <code>true</code>)</td><td>Apply migrations when the web app starts. Production: keep false and run <code>migrate</code> in the pipeline.</td></tr></table>
+
+<h3 id="set-modules">Modules</h3>
+<table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>Modules:&lt;name&gt;:Enabled</code></td><td><code>true</code></td><td>Switch a module (services, endpoints, migrations, menu items) off without a rebuild. Names: <code>sample</code>, <code>assistant</code> (--ai), your modules.</td></tr></table>
+
+<h3 id="set-identity">Identity (all providers)</h3>
+<table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>Identity:DefaultProvider</code></td><td><code>iauth</code> (or <code>local</code> with --iauth false)</td><td>Sign-in option selected first in the portal.</td></tr><tr><td><code>Identity:DefaultRoles</code></td><td><code>["Member"]</code></td><td>Roles for users created on first sign-in through iauth.</td></tr><tr><td><code>Identity:SeedRoles</code></td><td><code>{}</code> (dev: <code>dev.gm → PlatformAdmin</code>)</td><td>Roles by user name, applied when that user is first provisioned (first administrators).</td></tr><tr><td><code>Identity:Roles</code></td><td><code>{}</code> = defaults</td><td>Role → permissions (<code>*</code> = all). Defaults: PlatformAdmin <code>*</code>; Auditor <code>platform.audit.read</code>; Member all non-platform permissions. When set, it replaces the defaults.</td></tr><tr><td><code>Identity:SignInRateLimitPerMinute</code></td><td>30</td><td>Requests to <code>/auth/*</code> per client IP per minute (then 429).</td></tr><tr><td><code>Identity:Tokens:Issuer</code> / <code>Audience</code></td><td><code>&lt;name&gt;</code> / <code>&lt;name&gt;-api</code></td><td>JWT issuer and audience.</td></tr><tr><td><code>Identity:Tokens:AccessTokenMinutes</code></td><td>15</td><td>Access token lifetime (kept in memory by the portal).</td></tr><tr><td><code>Identity:Tokens:RefreshTokenHours</code></td><td>8</td><td>Refresh cookie lifetime (rotated on every use).</td></tr><tr><td><code>Identity:Tokens:StepTokenMinutes</code></td><td>10</td><td>Time to finish OTP / TOTP / password-change steps.</td></tr><tr><td><code>Identity:Tokens:SigningKey</code></td><td>empty = random per process (dev only)</td><td>Base64 HMAC key ≥ 32 bytes. <strong>Required in production</strong>, from the vault (<code>Identity__Tokens__SigningKey</code>).</td></tr></table>
+
+<h3 id="set-local">Local accounts and TOTP</h3>
+<table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>Identity:Local:Enabled</code></td><td>from <code>--local-accounts</code></td><td>Accept local sign-ins.</td></tr><tr><td><code>Identity:Local:ShowOnSignIn</code></td><td><code>true</code></td><td>Show the option on the sign-in page (false: break-glass only, via API <code>provider=local</code>).</td></tr><tr><td><code>Identity:Local:DisplayName</code> / <code>DisplayNameAr</code></td><td>Local account / حساب محلي</td><td>Labels in the portal.</td></tr><tr><td><code>Identity:Local:MinimumLength</code></td><td>12</td><td>Password length.</td></tr><tr><td><code>Identity:Local:RequiredCharacterClasses</code></td><td>3</td><td>Of upper, lower, digit, symbol.</td></tr><tr><td><code>Identity:Local:PasswordHistory</code></td><td>5</td><td>Last N passwords cannot be reused (0 = off).</td></tr><tr><td><code>Identity:Local:MaxFailedAttempts</code> / <code>LockoutMinutes</code></td><td>5 / 15</td><td>Lockout after failures, and for how long.</td></tr><tr><td><code>Identity:Local:PasswordExpiryDays</code></td><td>0</td><td>Force a change after N days (0 = never).</td></tr><tr><td><code>Identity:Local:TwoFactor:Enabled</code></td><td>from <code>--totp</code></td><td>Authenticator-app second factor.</td></tr><tr><td><code>Identity:Local:TwoFactor:RequireForRoles</code></td><td><code>["PlatformAdmin"]</code></td><td>Roles that must enrol at sign-in; everyone else may enrol under My account.</td></tr><tr><td><code>Identity:Local:TwoFactor:Issuer</code></td><td><code>&lt;Name&gt;</code></td><td>Name shown in the authenticator app.</td></tr><tr><td><code>Identity:Local:DevAdmin:UserName</code> / <code>Password</code></td><td>dev: <code>admin</code> / <code>Change-Me-Dev-2026!</code></td><td>Development only: created when no local account exists. The password must pass the policy (not containing the user name).</td></tr></table>
+
+<h3 id="set-iauth">iauth (--iauth)</h3>
+<table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>Identity:Iauth:Enabled</code></td><td><code>true</code></td><td>Offer organization sign-in.</td></tr><tr><td><code>Identity:Iauth:ClientId</code></td><td><code>&lt;name&gt;</code></td><td>Client id at iauth (same as <code>InternalAuthClient:ClientId</code>).</td></tr><tr><td><code>Identity:Iauth:DisplayName</code> / <code>DisplayNameAr</code></td><td>Organization account / حساب الجهة</td><td>Labels in the portal.</td></tr><tr><td><code>Identity:Iauth:BrowserBaseUrl</code></td><td>empty</td><td>Public iauth URL for browser SSO when it differs from the server-to-server <code>BaseUrl</code>.</td></tr><tr><td><code>Identity:Iauth:Otp</code></td><td>from <code>--iauth-otp</code></td><td><code>Server</code> · <code>Required</code> · <code>Disabled</code>.</td></tr><tr><td><code>Identity:Iauth:Features:Sso</code></td><td><code>true</code></td><td>Browser single sign-on with other iauth apps (needs Remote mode).</td></tr><tr><td><code>Identity:Iauth:Features:Directory</code></td><td><code>false</code></td><td>People search (<code>/platform/users/directory</code>).</td></tr><tr><td><code>Identity:Iauth:Features:Notifications</code></td><td><code>false</code></td><td>Send e-mail through iauth (<code>IEmailSender</code>); otherwise e-mails are only logged.</td></tr><tr><td><code>InternalAuthClient:Mode</code></td><td><code>Remote</code> (dev: <code>Mock</code>)</td><td><code>Remote</code> calls iauth over HTTPS; <code>Mock</code> runs an in-process engine with personas (refused in production).</td></tr><tr><td><code>InternalAuthClient:BaseUrl</code></td><td>the organization iauth URL</td><td>iauth API address.</td></tr><tr><td><code>InternalAuthClient:ClientId</code></td><td><code>&lt;name&gt;</code></td><td>Registered client id.</td></tr><tr><td><code>IAUTH_CLIENT_SECRET</code> (env var)</td><td>—</td><td>Client secret (name configurable with <code>InternalAuthClient:ClientSecretEnvironmentVariable</code>). Never in a file.</td></tr><tr><td><code>InternalAuthClient:TimeoutSeconds</code></td><td>30</td><td>HTTP timeout.</td></tr><tr><td><code>InternalAuthClient:MockOtpCode</code></td><td><code>123456</code></td><td>Mock: the OTP that always works.</td></tr><tr><td><code>InternalAuthClient:MockAllowOtpBypass</code></td><td>dev: <code>false</code></td><td>Mock: accept any code.</td></tr><tr><td><code>InternalAuthClient:MockUseHrDirectory</code> / <code>MockUseAlmajlisDirectory</code></td><td><code>false</code></td><td>Mock: simulate HR / almajlis lookups.</td></tr><tr><td><code>InternalAuthClient:MockPersonasPath</code></td><td>empty = built-in personas</td><td>Mock: your own personas JSON.</td></tr></table>
+<p class="muted">In Mock mode the OTP behaviour follows <code>Identity:Iauth:Otp</code>, so you can test each OTP mode locally.</p>
+
+<h3 id="set-llm">AI / LLM (--ai)</h3>
+<table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>Llm:Enabled</code></td><td><code>true</code></td><td>false: no model calls; the portal hides AI features.</td></tr><tr><td><code>Llm:Provider</code></td><td><code>Local</code> (dev: <code>Fake</code>)</td><td><code>Fake</code> (no model, tests) · <code>Local</code> (Ollama, llama.cpp, LM Studio) · <code>Vllm</code> (GPU server). Fake is refused in production.</td></tr><tr><td><code>Llm:BaseUrl</code></td><td><code>http://localhost:11434/v1</code></td><td>OpenAI-compatible endpoint.</td></tr><tr><td><code>Llm:OnPremHosts</code></td><td><code>[]</code></td><td>Hosts besides localhost that may serve models (<code>.corp.internal</code> allows subdomains). Any other host stops the API at startup.</td></tr><tr><td><code>Llm:ApiKey</code> / <code>LLM_API_KEY</code> (env var)</td><td>—</td><td>Only if the runtime needs a key; use the environment variable (name: <code>Llm:ApiKeyEnvironmentVariable</code>).</td></tr><tr><td><code>Llm:AttemptTimeoutSeconds</code></td><td>240</td><td>Per call attempt (CPU-only laptops may need ~900).</td></tr><tr><td><code>Llm:MaxRetries</code></td><td>2</td><td>Retries on transient errors.</td></tr><tr><td><code>Llm:QueueTimeoutSeconds</code></td><td>60</td><td>Maximum wait for a free slot in a profile before failing with <code>ai.unavailable</code>.</td></tr><tr><td><code>Llm:Profiles:&lt;profile&gt;:Model</code></td><td>Default: <code>qwen3:8b</code></td><td>Model name on the server. Code asks for a profile (<code>Default</code>, …), never a model.</td></tr><tr><td><code>Llm:Profiles:&lt;profile&gt;:Provider</code> / <code>BaseUrl</code></td><td>inherit</td><td>Per-profile override (e.g. a reasoning model on another server).</td></tr><tr><td><code>Llm:Profiles:&lt;profile&gt;:ContextWindowTokens</code></td><td>32768</td><td>Requests bigger than this fail with <code>ai.too_long</code>.</td></tr><tr><td><code>Llm:Profiles:&lt;profile&gt;:MaxConcurrency</code></td><td>2</td><td>Concurrent calls into that model (bulkhead).</td></tr><tr><td><code>Llm:Profiles:&lt;profile&gt;:DefaultMaxOutputTokens</code></td><td>2048</td><td>Answer length limit.</td></tr></table>
+
+<h3 id="set-portal">Portal (build-time)</h3>
+<table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr><tr><td><code>src/environments/environment.ts</code> → <code>apiBase</code></td><td><code>/api/v1</code></td><td>API prefix (relative: served behind the same host, or proxied in dev).</td></tr><tr><td><code>environment.ts</code> → <code>productName</code></td><td><code>&lt;Name&gt;</code></td><td>Name in the sign-in page and top bar.</td></tr><tr><td><code>proxy.conf.json</code></td><td><code>/api → http://localhost:5080</code></td><td>Dev proxy for <code>npm start</code>.</td></tr><tr><td><code>public/i18n/en.json</code>, <code>ar.json</code></td><td>—</td><td>All UI texts and error-code messages.</td></tr><tr><td><code>core/theme/preset.ts</code>, <code>styles/_tokens.scss</code></td><td>Aura, blue</td><td>Brand colours, fonts, radius.</td></tr><tr><td><code>core/navigation/workspaces.ts</code></td><td>sample menu</td><td>Menu items with permission and module filters.</td></tr></table>
+<p>The portal learns at run time which features are on from <code>GET /api/v1/platform/features</code> (sign-in options, TOTP, AI, modules),
+so switching a setting on the server is enough.</p>
+<h2 id="how-to-set">9. How to set options</h2>
+<table><tr><th>Where</th><th>Use for</th><th>Example</th></tr><tr><td><code>appsettings.json</code></td><td>Defaults for every environment (committed, no secrets)</td><td><code>"Identity": {{ "Local": {{ "MinimumLength": 14 }} }}</code></td></tr><tr><td><code>appsettings.Development.json</code></td><td>Developer defaults (committed)</td><td>InMemory, Mock iauth, Fake LLM</td></tr><tr><td><code>appsettings.&lt;Environment&gt;.json</code></td><td>Non-secret settings of Test/Staging/Production</td><td><code>Database:Provider</code>, <code>Cors:Origins</code></td></tr><tr><td>User secrets (developer machine)</td><td>Your local connection strings, Remote iauth, Local LLM</td><td><code>dotnet user-secrets set "Llm:Provider" "Local"</code></td></tr><tr><td>Environment variables</td><td>Servers, containers, CI; secrets from the vault</td><td><code>Identity__Tokens__SigningKey</code>, <code>ConnectionStrings__Default</code>, <code>IAUTH_CLIENT_SECRET</code></td></tr><tr><td>Command line</td><td>One-off runs</td><td><code>dotnet run --project src/Hosts/X.Api -- --Database:Provider=PostgreSql</code></td></tr></table>
+<p>Later rows override earlier ones. Check what you set locally: <code>dotnet user-secrets list</code> (in the Api project folder).</p>
+<h3>Common switches, ready to paste</h3>
+<pre><code>cd backend/src/Hosts/Saso.Inventory.Api
+
+# turn TOTP off / require it for more roles
+dotnet user-secrets set &quot;Identity:Local:TwoFactor:Enabled&quot; &quot;false&quot;
+dotnet user-secrets set &quot;Identity:Local:TwoFactor:RequireForRoles:0&quot; &quot;PlatformAdmin&quot;
+dotnet user-secrets set &quot;Identity:Local:TwoFactor:RequireForRoles:1&quot; &quot;Auditor&quot;
+
+# iauth OTP always / never
+dotnet user-secrets set &quot;Identity:Iauth:Otp&quot; &quot;Required&quot;
+dotnet user-secrets set &quot;Identity:Iauth:Otp&quot; &quot;Disabled&quot;
+
+# hide local accounts from the sign-in page / switch iauth off
+dotnet user-secrets set &quot;Identity:Local:ShowOnSignIn&quot; &quot;false&quot;
+dotnet user-secrets set &quot;Identity:Iauth:Enabled&quot; &quot;false&quot;
+
+# iauth directory search and e-mail
+dotnet user-secrets set &quot;Identity:Iauth:Features:Directory&quot; &quot;true&quot;
+dotnet user-secrets set &quot;Identity:Iauth:Features:Notifications&quot; &quot;true&quot;
+
+# module off
+dotnet user-secrets set &quot;Modules:sample:Enabled&quot; &quot;false&quot;
+
+# AI off / local model
+dotnet user-secrets set &quot;Llm:Enabled&quot; &quot;false&quot;
+dotnet user-secrets set &quot;Llm:Provider&quot; &quot;Local&quot;</code></pre>
+<div class="callout warn">Production values (signing key, connection string, iauth secret) never go into a committed file. Use the vault or environment variables;
+see <code>docs/SECURITY_CONSIDERATIONS.md</code> of the project.</div>
+<h2 id="feature">10. Build a feature end to end</h2>
+<p>Example: an <strong>Inventory</strong> module with <strong>assets</strong>. The same steps apply to any feature.</p>
+<h3>1. Generate the module</h3>
+<pre><code>./tools/new-module.ps1 -Name Inventory              # -NoMigrations: skip creating migrations</code></pre>
+<p>The script copies the Sample module to <code>src/Modules/Inventory</code> (module, Contracts, one migrations project per engine) and renames everything.
+It adds the projects to the solution and the Api, registers <code>new InventoryModule()</code> and <code>Modules:inventory</code>, builds, and creates
+the first migrations. The copy still contains the sample "service request" code; replace it in the next steps.</p>
+
+<h3>2. Model the data</h3>
+<pre><code>// src/Modules/Inventory/Saso.Inventory.Modules.Inventory/InventoryDbContext.cs
+public sealed class InventoryDbContext(DbContextOptions&lt;InventoryDbContext&gt; options) : DbContext(options)
+{
+    public const string Schema = &quot;inventory&quot;;
+
+    public DbSet&lt;Asset&gt; Assets =&gt; Set&lt;Asset&gt;();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasDefaultSchema(Schema);
+        modelBuilder.Entity&lt;Asset&gt;(e =&gt;
+        {
+            e.ToTable(&quot;Assets&quot;);
+            e.HasKey(x =&gt; x.Id);
+            e.Property(x =&gt; x.Tag).HasMaxLength(32);
+            e.HasIndex(x =&gt; x.Tag).IsUnique();
+            e.Property(x =&gt; x.Name).HasMaxLength(200);
+            e.Property(x =&gt; x.Location).HasMaxLength(100);
+            e.Property(x =&gt; x.Value).HasPrecision(18, 2);
+        });
+    }
+}
+
+public sealed class Asset
+{
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public string Tag { get; set; } = &quot;&quot;;
+    public string Name { get; set; } = &quot;&quot;;
+    public string? Location { get; set; }
+    public decimal? Value { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}</code></pre>
+<p>The model changed completely, so delete the generated <code>Migrations/*.cs</code> (keep <code>.editorconfig</code>) in each migrations project and recreate:</p>
+<pre><code>cd backend
+dotnet ef migrations add InitialInventory --project src/Modules/Inventory/Saso.Inventory.Modules.Inventory.Migrations.SqlServer  --startup-project src/Modules/Inventory/Saso.Inventory.Modules.Inventory.Migrations.SqlServer
+dotnet ef migrations add InitialInventory --project src/Modules/Inventory/Saso.Inventory.Modules.Inventory.Migrations.PostgreSql --startup-project src/Modules/Inventory/Saso.Inventory.Modules.Inventory.Migrations.PostgreSql</code></pre>
+<p class="muted">After a migration has been applied anywhere, never delete it: add a new one (e.g. <code>AddAssetLocation</code>) for each engine.</p>
+
+<h3>3. Endpoints (follow the API rules)</h3>
+<pre><code>// InventoryModule.cs
+public static class InventoryPermissions
+{
+    public const string Read = &quot;inventory.read&quot;;
+    public const string Write = &quot;inventory.write&quot;;
+}
+
+public sealed record AssetDto(Guid Id, string Tag, string Name, string? Location, decimal? Value, DateTimeOffset CreatedAt);
+public sealed record AssetInput(string? Tag, string? Name, string? Location, decimal? Value);
+
+public sealed class InventoryModule : IModule
+{
+    public string Name =&gt; &quot;inventory&quot;;
+    public IReadOnlyList&lt;string&gt; Permissions =&gt; [InventoryPermissions.Read, InventoryPermissions.Write];
+
+    public void Register(IServiceCollection services, IConfiguration configuration, IHostEnvironment environment) =&gt;
+        services.AddModuleDbContext&lt;InventoryDbContext&gt;(configuration, Name, InventoryDbContext.Schema);
+
+    public void MapEndpoints(IEndpointRouteBuilder api)
+    {
+        var assets = api.MapGroup(&quot;/inventory/assets&quot;).WithTags(&quot;inventory&quot;);   // plural noun, kebab-case
+
+        // GET /api/v1/inventory/assets?search=&amp;page=1&amp;pageSize=20&amp;sort=-createdAt -&gt; { items, total, page, pageSize }
+        assets.MapGet(&quot;/&quot;, async (string? search, [AsParameters] PageQuery page, InventoryDbContext db, CancellationToken ct) =&gt;
+        {
+            var query = db.Assets.AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(search)) query = query.Where(a =&gt; a.Name.Contains(search) || a.Tag.Contains(search));
+            var desc = page.Descending(fallback: true);
+            IOrderedQueryable&lt;Asset&gt;? sorted = page.SortField(&quot;createdat&quot;) switch      // sort whitelist
+            {
+                &quot;createdat&quot; =&gt; query.SortBy(a =&gt; a.CreatedAt, desc),
+                &quot;tag&quot; =&gt; query.SortBy(a =&gt; a.Tag, desc),
+                &quot;name&quot; =&gt; query.SortBy(a =&gt; a.Name, desc),
+                _ =&gt; null
+            };
+            if (sorted is null) return ApiProblem.Of(&quot;common.invalid_sort&quot;, StatusCodes.Status400BadRequest);
+            return Results.Ok(await sorted.ThenBy(a =&gt; a.Id).ToPagedAsync(page, ToDto, ct));
+        }).RequirePermission(InventoryPermissions.Read);
+
+        // GET /api/v1/inventory/assets/{id} -&gt; 200, or 404 inventory.asset_not_found
+        assets.MapGet(&quot;/{id:guid}&quot;, async (Guid id, InventoryDbContext db, CancellationToken ct) =&gt;
+            await db.Assets.AsNoTracking().FirstOrDefaultAsync(a =&gt; a.Id == id, ct) is { } row
+                ? Results.Ok(ToDto(row))
+                : ApiProblem.NotFound(&quot;inventory.asset_not_found&quot;))
+            .RequirePermission(InventoryPermissions.Read);
+
+        // POST /api/v1/inventory/assets -&gt; 201 + Location, or 400 validation with field codes
+        assets.MapPost(&quot;/&quot;, async (AssetInput input, InventoryDbContext db, ICurrentUser user, IAuditWriter audit, TimeProvider time, CancellationToken ct) =&gt;
+        {
+            var errors = new Dictionary&lt;string, string[]&gt;();
+            if (string.IsNullOrWhiteSpace(input.Tag)) errors[&quot;tag&quot;] = [&quot;validation.required&quot;];
+            if (string.IsNullOrWhiteSpace(input.Name)) errors[&quot;name&quot;] = [&quot;validation.required&quot;];
+            if (errors.Count &gt; 0) return ApiProblem.Of(&quot;validation&quot;, StatusCodes.Status400BadRequest, errors: errors);
+
+            var row = new Asset { Tag = input.Tag!.Trim(), Name = input.Name!.Trim(), Location = input.Location, Value = input.Value, CreatedAt = time.GetUtcNow() };
+            db.Assets.Add(row);
+            await db.SaveChangesAsync(ct);
+            await audit.WriteAsync(new AuditEvent(user.UserName, AuditActorType.User, &quot;inventory.asset_created&quot;, row.Tag, null), ct);
+            return Results.Created($&quot;{ApiVersions.Prefix(ApiVersions.Current)}/inventory/assets/{row.Id}&quot;, ToDto(row));
+        }).RequirePermission(InventoryPermissions.Write);
+
+        // PUT /{id} -&gt; 200 and DELETE /{id} -&gt; 204: same patterns as the Sample module.
+    }
+
+    private static AssetDto ToDto(Asset a) =&gt; new(a.Id, a.Tag, a.Name, a.Location, a.Value, a.CreatedAt);
+}</code></pre>
+<div class="callout bad"><strong>Every endpoint</strong>: versioned path, plural kebab-case nouns, a permission (these three are checked by the convention tests);
+paged lists with a sort whitelist; 201 / 204 / 404 used correctly; problem codes; an audit entry for changes; DTOs, never EF entities, in responses.</div>
+<p>Permissions reach roles automatically (<code>Member</code> gets every non-platform permission) unless <code>Identity:Roles</code> is configured.
+Add new error codes to <code>docs/error-codes.md</code>.</p>
+
+<h3>4. Tests</h3>
+<pre><code>// tests/Saso.Inventory.Api.Tests/InventoryTests.cs
+public sealed class InventoryTests
+{
+    [Fact]
+    public async Task Asset_is_validated_created_and_listed()
+    {
+        await using var factory = new ApiFactory();
+        var client = factory.CreateClient();
+        client.UseToken(await TestClient.SignInAsAdminAsync(client));
+
+        var invalid = await client.PostJsonAsync(&quot;/api/v1/inventory/assets&quot;, new { tag = &quot;&quot; }, 400);
+        Assert.NotNull(invalid[&quot;errors&quot;]![&quot;tag&quot;]);
+
+        await client.PostJsonAsync(&quot;/api/v1/inventory/assets&quot;, new { tag = &quot;LT-001&quot;, name = &quot;Laptop&quot; }, 201);
+        var page = await client.GetJsonAsync(&quot;/api/v1/inventory/assets?sort=tag&quot;);
+        Assert.Equal(1, page[&quot;total&quot;]!.GetValue&lt;int&gt;());
+    }
+}</code></pre>
+
+<h3>5. Portal: API service and page</h3>
+<pre><code>// frontend/portal/src/app/features/inventory/inventory.api.ts
+import { Injectable, inject } from &#x27;@angular/core&#x27;;
+import { Api } from &#x27;../../core/api/api&#x27;;
+import { PageQuery, PagedResult } from &#x27;../../core/api/models&#x27;;
+
+export interface Asset { id: string; tag: string; name: string; location?: string | null; value?: number | null; createdAt: string; }
+export interface AssetInput { tag: string; name: string; location?: string | null; value?: number | null; }
+
+@Injectable({ providedIn: &#x27;root&#x27; })
+export class InventoryApi {
+  private readonly api = inject(Api);
+  list = (query: PageQuery &amp; { search?: string }) =&gt; this.api.get&lt;PagedResult&lt;Asset&gt;&gt;(&#x27;/inventory/assets&#x27;, { ...query });
+  get = (id: string) =&gt; this.api.get&lt;Asset&gt;(`/inventory/assets/${id}`);
+  create = (input: AssetInput) =&gt; this.api.post&lt;Asset&gt;(&#x27;/inventory/assets&#x27;, input);
+}</code></pre>
+<pre><code>// frontend/portal/src/app/features/inventory/assets.page.ts  (for search, actions and dialogs copy features/sample/requests.page.ts)
+import { ChangeDetectionStrategy, Component, inject, signal } from &#x27;@angular/core&#x27;;
+import { TranslatePipe } from &#x27;@ngx-translate/core&#x27;;
+import { TableLazyLoadEvent, TableModule } from &#x27;primeng/table&#x27;;
+import { toPageQuery } from &#x27;../../core/api/models&#x27;;
+import { Asset, InventoryApi } from &#x27;./inventory.api&#x27;;
+
+@Component({
+  selector: &#x27;app-assets&#x27;,
+  imports: [TranslatePipe, TableModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    &lt;div class=&quot;page-header&quot;&gt;&lt;div&gt;&lt;h1&gt;{{ &#x27;inventory.title&#x27; | translate }}&lt;/h1&gt;&lt;/div&gt;&lt;/div&gt;
+    &lt;div class=&quot;app-card&quot;&gt;
+      &lt;p-table [value]=&quot;rows()&quot; [lazy]=&quot;true&quot; (onLazyLoad)=&quot;load($event)&quot; [totalRecords]=&quot;total()&quot; [loading]=&quot;loading()&quot;
+               [paginator]=&quot;true&quot; [rows]=&quot;10&quot; sortField=&quot;createdAt&quot; [sortOrder]=&quot;-1&quot;&gt;
+        &lt;ng-template #header&gt;
+          &lt;tr&gt;
+            &lt;th pSortableColumn=&quot;tag&quot;&gt;{{ &#x27;inventory.tag&#x27; | translate }} &lt;p-sortIcon field=&quot;tag&quot; /&gt;&lt;/th&gt;
+            &lt;th pSortableColumn=&quot;name&quot;&gt;{{ &#x27;inventory.name&#x27; | translate }} &lt;p-sortIcon field=&quot;name&quot; /&gt;&lt;/th&gt;
+            &lt;th&gt;{{ &#x27;inventory.location&#x27; | translate }}&lt;/th&gt;
+          &lt;/tr&gt;
+        &lt;/ng-template&gt;
+        &lt;ng-template #body let-a&gt;
+          &lt;tr&gt;&lt;td&gt;{{ a.tag }}&lt;/td&gt;&lt;td&gt;{{ a.name }}&lt;/td&gt;&lt;td&gt;{{ a.location ?? &#x27;—&#x27; }}&lt;/td&gt;&lt;/tr&gt;
+        &lt;/ng-template&gt;
+      &lt;/p-table&gt;
+    &lt;/div&gt;
+  `
+})
+export class AssetsPage {
+  private readonly api = inject(InventoryApi);
+  protected readonly rows = signal&lt;Asset[]&gt;([]);
+  protected readonly total = signal(0);
+  protected readonly loading = signal(false);
+
+  protected async load(event: TableLazyLoadEvent): Promise&lt;void&gt; {
+    this.loading.set(true);
+    try {
+      const page = await this.api.list(toPageQuery(event));
+      this.rows.set(page.items);
+      this.total.set(page.total);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+}</code></pre>
+
+<h3>6. Route, menu and translations</h3>
+<pre><code>// app.routes.ts – inside the shell&#x27;s children
+{
+  path: &#x27;assets&#x27;,
+  canActivate: [permissionGuard(&#x27;inventory.read&#x27;)],
+  loadComponent: () =&gt; import(&#x27;./features/inventory/assets.page&#x27;).then(m =&gt; m.AssetsPage)
+},
+
+// core/navigation/workspaces.ts – in a section&#x27;s items
+{ labelKey: &#x27;nav.assets&#x27;, icon: &#x27;pi pi-box&#x27;, route: &#x27;/assets&#x27;, permission: &#x27;inventory.read&#x27;, module: &#x27;inventory&#x27; },</code></pre>
+<pre><code>// public/i18n/en.json                       // public/i18n/ar.json
+&quot;nav&quot;: { …, &quot;assets&quot;: &quot;Assets&quot; },            &quot;nav&quot;: { …, &quot;assets&quot;: &quot;الأصول&quot; },
+&quot;inventory&quot;: {                               &quot;inventory&quot;: {
+  &quot;title&quot;: &quot;Assets&quot;,                           &quot;title&quot;: &quot;الأصول&quot;,
+  &quot;tag&quot;: &quot;Asset tag&quot;,                          &quot;tag&quot;: &quot;رقم الأصل&quot;,
+  &quot;name&quot;: &quot;Name&quot;,                              &quot;name&quot;: &quot;الاسم&quot;,
+  &quot;location&quot;: &quot;Location&quot;,                      &quot;location&quot;: &quot;الموقع&quot;,
+  &quot;asset_not_found&quot;: &quot;Asset not found.&quot;        &quot;asset_not_found&quot;: &quot;الأصل غير موجود.&quot;
+}                                            }</code></pre>
+
+<h3>7. Verify and document</h3>
+<pre><code>cd backend;          dotnet test Saso.Inventory.slnx
+cd frontend/portal;  npx ng build; npm test</code></pre>
+<ul class="must">
+<li>Check the page in Arabic and English, light and dark, and in a narrow window.</li>
+<li>Sign in as <code>dev.user</code> (Member) and as a user without the permission: menu and API behave correctly.</li>
+<li>Update <code>docs/error-codes.md</code>; add a guide in <code>docs/guides</code>; write an ADR if you decided something.</li>
+</ul>
+<h2 id="services">11. Real database, LLM and iauth</h2>
+<p>Switch one service at a time, with user secrets of the Api project.</p>
+<pre><code>cd backend/src/Hosts/Saso.Inventory.Api
+
+# SQL Server in Docker
+docker compose -f ../../../../deploy/docker-compose.yml up -d sqlserver
+dotnet user-secrets set &quot;Database:Provider&quot; &quot;SqlServer&quot;
+dotnet user-secrets set &quot;ConnectionStrings:Default&quot; &quot;Server=localhost,1433;Database=inventory;User Id=sa;Password=Dev-Only-Passw0rd!;TrustServerCertificate=True&quot;
+
+# PostgreSQL in Docker
+docker compose -f ../../../../deploy/docker-compose.yml up -d postgres
+dotnet user-secrets set &quot;Database:Provider&quot; &quot;PostgreSql&quot;
+dotnet user-secrets set &quot;ConnectionStrings:Default&quot; &quot;Host=localhost;Port=5432;Database=inventory;Username=app;Password=Dev-Only-Passw0rd!&quot;
+
+# Local LLM
+ollama pull qwen3:8b
+dotnet user-secrets set &quot;Llm:Provider&quot; &quot;Local&quot;
+
+# iauth Remote (client registered by the iauth team)
+dotnet user-secrets set &quot;InternalAuthClient:Mode&quot; &quot;Remote&quot;
+$env:IAUTH_CLIENT_SECRET = &quot;&lt;secret from the iauth team&gt;&quot;   # current terminal only
+
+# migrations and break-glass admin
+cd ../../..
+dotnet run --project src/Hosts/Saso.Inventory.Api -- migrate
+dotnet run --project src/Hosts/Saso.Inventory.Api -- create-admin --user ops.admin</code></pre>
+<h2 id="daily">12. Daily workflow</h2>
+<ol class="steps">
+<li><strong>Start</strong>: <code>git pull --rebase</code>; read <code>docs/session-context/TEAM_SYNC.md</code>; claim your task.</li>
+<li><strong>Branch</strong>: <code>git switch -c feature/inventory-assets</code></li>
+<li><strong>Run</strong>: <code>dotnet watch --project src/Hosts/Saso.Inventory.Api</code> and <code>npm start</code>.</li>
+<li><strong>Commit small</strong>, keep 0 warnings.</li>
+<li><strong>Before the pull request</strong>:
+<pre><code>cd backend;          dotnet build Saso.Inventory.slnx; dotnet test Saso.Inventory.slnx
+cd frontend/portal;  npx ng build; npm test</code></pre>
+and the review checklist at the end of <code>docs/architecture/index.html</code>.</li>
+<li><strong>End of session</strong>: update <code>RESUME_HERE.md</code> and <code>SESSION_HANDOFF.md</code>, release the claim, push.</li>
+</ol>
+<h3>Packages</h3>
+<ul>
+<li>NuGet: change versions only in <code>backend/Directory.Packages.props</code>; check the licence first (ADR 0007).</li>
+<li>npm: <code>npm install &lt;pkg&gt;@&lt;version&gt;</code> in <code>frontend/portal</code>, commit <code>package-lock.json</code>; Angular upgrades with <code>npx ng update</code>.</li>
+</ul>
+<h2 id="join">13. Join an existing project</h2>
+<p>Someone else created the project. You need the machine set up (<a href="#machine">section 2</a>), not the template.</p>
+<pre><code>git clone &lt;project-repository-url&gt; inventory
+cd inventory/backend
+dotnet tool restore
+dotnet build *.slnx
+dotnet test *.slnx
+dotnet run --project src/Hosts/&lt;Name&gt;.Api
+
+cd ../frontend/portal
+npm ci
+npm start</code></pre>
+<ul>
+<li>Ask which user secrets the team uses (shared dev database, iauth Remote); never commit them.</li>
+<li>Read <code>docs/session-context/README.md</code> and <code>AGENTS.md</code> before the first change.</li>
+<li>The project's own <code>docs/SETUP_GUIDE.html</code> is the reference for running it.</li>
+</ul>
+<h2 id="updates">14. When the template improves</h2>
+<p>A project does not follow the template automatically; it is your code from the first commit. To bring an improvement over:</p>
+<ol class="steps">
+<li>Update the template: <code>dotnet new update</code>.</li>
+<li>Generate a throw-away project with the <strong>same name and options</strong>:
+<pre><code>dotnet new platform-starter -n Saso.Inventory -o $env:TEMP\inventory-new -db Both</code></pre></li>
+<li>Compare (<code>git diff --no-index</code>, WinMerge) the parts you care about, copy the changes, run the tests.</li>
+<li>Note it in <code>docs/session-context/RESUME_HERE.md</code>.</li>
+</ol>
+<h2 id="maintain">15. Maintain the template</h2>
+<p>The template folder is a buildable solution named <code>Skeleton</code>. Change it like any project, then check the variants.</p>
+<table><tr><th>Mechanism</th><th>How it works</th></tr><tr><td>Renaming</td><td><code>sourceName: Skeleton</code>: <code>Skeleton</code> and <code>skeleton</code> are replaced everywhere. Avoid third-party identifiers containing the word (e.g. PrimeNG <code>SkeletonModule</code>).</td></tr><tr><td>Options</td><td><code>.template.config/template.json</code> (symbols) and <code>dotnetcli.host.json</code> (CLI names such as <code>--iauth-otp</code>).</td></tr><tr><td>Conditional code</td><td>C# / JSON: <code>//#if (UseIauth)</code> … <code>//#endif</code>; XML (csproj, slnx, nuget.config): <code>&lt;!--#if (UseAi) --&gt;</code>; YAML: <code>#if (UseSqlServer)</code>. Symbols: <code>UseSqlServer</code>, <code>UsePostgreSql</code>, <code>UseIauth</code>, <code>UseAi</code>, <code>frontend</code>.</td></tr><tr><td>Values in JSON</td><td>Markers keep the template JSON valid: <code>"SqlServer" /*db-provider*/</code>, <code>"iauth" /*default-provider*/</code>, <code>"Server" /*iauth-otp*/</code>, <code>true /*local-accounts*/</code>, <code>true /*totp*/</code>.</td></tr><tr><td>Removing files</td><td><code>sources[0].modifiers</code>: exclude folders per option; <code>exclude</code>: build output, <code>node_modules</code>, <code>TEMPLATE.md</code>, this guide, <code>pack/</code>, the publish workflow.</td></tr></table>
+<h3>Release</h3>
+<p>The source is <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a>; change it through pull requests
+(CI builds and tests the template solution). A version tag publishes it:</p>
+<pre><code>git switch main; git pull
+git tag v1.2.0
+git push origin v1.2.0</code></pre>
+<p><code>.github/workflows/publish-template.yml</code> then tests the solution, packs <code>Platform.Starter.Templates 1.2.0</code>
+(<code>pack/Platform.Starter.Templates.csproj</code>), installs it in an isolated hive, generates and tests a full and a minimal project,
+and pushes it to GitHub Packages. Use semantic versions; a change that breaks generated projects is a major version.</p>
+<h3>Check locally before tagging</h3>
+<pre><code>cd backend;          dotnet test Skeleton.slnx
+cd frontend/portal;  npx ng build; npm test
+cd ../..
+dotnet pack pack/Platform.Starter.Templates.csproj -c Release -p:Version=0.0.0-local -o artifacts
+dotnet new install artifacts/Platform.Starter.Templates.0.0.0-local.nupkg --debug:custom-hive $env:TEMP\hive
+dotnet new platform-starter -n Try.Full -o $env:TEMP\try-full --debug:custom-hive $env:TEMP\hive
+dotnet new platform-starter -n Try.Min -o $env:TEMP\try-min -db PostgreSql --iauth false --ai false --totp false --frontend false --debug:custom-hive $env:TEMP\hive
+cd $env:TEMP\try-full\backend; dotnet test Try.Full.slnx
+cd $env:TEMP\try-full;          ./tools/new-module.ps1 -Name Demo; cd frontend/portal; npm ci; npx ng build</code></pre>
+
+<h2 id="trouble">16. Troubleshooting</h2><table><tr><th>Symptom</th><th>Fix</th></tr><tr><td><code>No templates or subcommands found matching: 'platform-starter'</code></td><td>Install it: <code>dotnet new install Platform.Starter.Templates</code> (feed added? see <a href="#install">Install</a>); check <code>dotnet new list platform-starter</code>.</td></tr><tr><td><code>dotnet</code> / <code>node</code> not recognized</td><td>Reopen the terminal; check <code>where.exe dotnet</code>; reinstall.</td></tr><tr><td>Wrong .NET SDK version used</td><td><code>dotnet --list-sdks</code>; remove a <code>global.json</code> pinning an older SDK in a parent folder.</td></tr><tr><td><code>npm.ps1 cannot be loaded</code></td><td><code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></td></tr><tr><td><code>401 Unauthorized</code> / package not found on install</td><td>Token missing, expired, without <code>read:packages</code>, or not SSO-authorized: <code>dotnet nuget update source platform-template --password &lt;new token&gt;</code>.</td></tr><tr><td>Restore fails for <code>SASO.InternalAuth.*</code></td><td>Restore from <code>backend/</code> so its <code>nuget.config</code> is used.</td></tr><tr><td>NuGet / npm time out</td><td>Proxy or mirror settings (<a href="#machine">machine setup</a>).</td></tr><tr><td>Filename too long</td><td>Long paths in Git and Windows; keep repos in a short path such as <code>C:\src</code>.</td></tr><tr><td>Build fails on a warning</td><td>By design: fix it, do not suppress it.</td></tr><tr><td>API stops: <code>Unsafe configuration: …</code></td><td>Dev settings outside Development: set <code>ASPNETCORE_ENVIRONMENT=Development</code> locally, or fix the listed setting.</td></tr><tr><td>Port 5080 / 4200 in use</td><td><code>Get-NetTCPConnection -LocalPort 5080</code>; or change <code>launchSettings.json</code>, <code>ng serve --port</code> and <code>proxy.conf.json</code>.</td></tr><tr><td>Portal: "The server cannot be reached"</td><td>Backend not running on 5080.</td></tr><tr><td>CORS error in the browser</td><td>Add your portal origin to <code>Cors:Origins</code>.</td></tr><tr><td><code>admin</code> cannot sign in</td><td>Seeded only in Development with local accounts on and no local account yet; otherwise <code>-- create-admin --user admin2</code>.</td></tr><tr><td>TOTP codes rejected</td><td>Sync PC and phone clocks; use a recovery code.</td></tr><tr><td>TOTP lost after moving the project</td><td>Keep the Data Protection keys (<code>data/keys</code> or <code>DataProtection:KeysPath</code>).</td></tr><tr><td>SQL Server container exits</td><td>Give Docker ≥ 2 GB RAM; strong <code>MSSQL_SA_PASSWORD</code>; <code>docker compose logs sqlserver</code>.</td></tr><tr><td>"The AI model is not available"</td><td><code>ollama list</code> shows the model? <code>Llm:Provider=Local</code>? Ollama on 11434? Slow CPU: raise <code>Llm:AttemptTimeoutSeconds</code>.</td></tr><tr><td>API refuses to start: LLM host not on-prem</td><td>Add the host to <code>Llm:OnPremHosts</code> (cloud hosts are never allowed).</td></tr><tr><td><code>new-module.ps1</code>: already exists</td><td>Choose another name, or delete the half-created folder and its solution entries.</td></tr><tr><td><code>dotnet ef</code> not found</td><td><code>dotnet tool restore</code> in <code>backend/</code>.</td></tr><tr><td>400 <code>common.invalid_sort</code></td><td>The sort field is not in the endpoint's whitelist.</td></tr></table><h2 id="cheat">17. Cheat sheet</h2><pre><code># template
+dotnet new install Platform.Starter.Templates     dotnet new update     dotnet new platform-starter --help
+dotnet new platform-starter -n Co.Product -o folder
+   [-db Both|SqlServer|PostgreSql] [--iauth true|false] [--iauth-otp Server|Required|Disabled]
+   [--local-accounts true|false] [--totp true|false] [--ai true|false] [--frontend true|false] [--dry-run]
+
+# backend (in backend/)
+dotnet tool restore        dotnet build *.slnx        dotnet test *.slnx
+dotnet run   --project src/Hosts/&lt;Name&gt;.Api        dotnet watch --project src/Hosts/&lt;Name&gt;.Api
+dotnet run   --project src/Hosts/&lt;Name&gt;.Api -- migrate
+dotnet run   --project src/Hosts/&lt;Name&gt;.Api -- create-admin --user ops.admin
+dotnet ef migrations add &lt;Name&gt; --project &lt;migrations project&gt; --startup-project &lt;same&gt;
+
+# portal (in frontend/portal/)
+npm ci        npm start        npx ng build        npm test
+
+# modules, services, settings
+./tools/new-module.ps1 -Name Inventory [-NoMigrations]
+docker compose -f deploy/docker-compose.yml up -d sqlserver|postgres|ollama
+dotnet user-secrets set &quot;&lt;Section:Key&gt;&quot; &quot;&lt;value&gt;&quot;   |  list  |  clear      (in the Api folder)
+
+# dev sign-in
+admin / Change-Me-Dev-2026!  (local + TOTP)        dev.gm | dev.manager | dev.user, any password, OTP 123456 (iauth mock)
+
+# URLs
+portal http://localhost:4200   api http://localhost:5080/api/v1   health /health/live, /health/ready   openapi /openapi/v1.json</code></pre><p>Project docs: <code>docs/SETUP_GUIDE.html</code> (run) · <code>docs/architecture/index.html</code> (rules) · <code>docs/decisions/</code> · <code>AGENTS.md</code></p>
+</main>
+</div>
+</body>
+</html>
