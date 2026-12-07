@@ -1,0 +1,54 @@
+# Template repository only (excluded from generated projects).
+# Publishes the guides to GitHub Pages: https://syyok-mohammad.github.io/platform-template/
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+name: pages
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - TEMPLATE_GUIDE.html
+      - REPO_ACCESS_GUIDE.html
+      - setup-windows.ps1
+      - docs/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'syyok-mohammad/platform-template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site (guides only, not the source)
+        run: |
+          mkdir -p _site
+          cp TEMPLATE_GUIDE.html _site/index.html
+          cp TEMPLATE_GUIDE.html REPO_ACCESS_GUIDE.html setup-windows.ps1 _site/
+          cp -r docs _site/docs
+          rm -rf _site/docs/session-context _site/docs/implementation-plan
+          touch _site/.nojekyll
+          find _site -type f | sort
+
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

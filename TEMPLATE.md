@@ -3,6 +3,7 @@
 This repository is the source of the `dotnet new` template **platform-starter**, published as the NuGet template package
 **Platform.Starter.Templates** on GitHub Packages.
 **Full developer guide (new machine → first feature, every option): [TEMPLATE_GUIDE.html](TEMPLATE_GUIDE.html).**
+Online: https://syyok-mohammad.github.io/platform-template/ (published by `.github/workflows/pages.yml`; setup script: https://syyok-mohammad.github.io/platform-template/setup-windows.ps1).
 
 ## Use it (developers)
 

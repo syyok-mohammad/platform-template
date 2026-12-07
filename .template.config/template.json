@@ -234,6 +234,7 @@
         "pack/**",
         "artifacts/**",
         ".github/workflows/publish-template.yml",
+        ".github/workflows/pages.yml",
         "setup-windows.ps1",
         "REPO_ACCESS_GUIDE.html"
       ],

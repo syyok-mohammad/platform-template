@@ -78,6 +78,8 @@ details.listing summary { cursor: pointer; font-weight: 600; }
 <h1>platform-starter – developer guide</h1>
 <p>New machine → template → running project → first feature, with every template option and run-time setting.
 .NET 10 · Angular 21 · PrimeNG 21 · SQL Server / PostgreSQL · iauth · local LLM.</p>
+<p>Online: <a href="https://syyok-mohammad.github.io/platform-template/">syyok-mohammad.github.io/platform-template</a> ·
+source: <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a></p>
 </header>
 <h2 id="overview">1. What you get</h2>
 <p>The <strong>platform-starter</strong> template creates a complete, working solution in one command: code that already builds, has tests,
@@ -183,7 +185,7 @@ It works in the built-in <strong>Windows PowerShell 5.1</strong> and in PowerShe
 encrypted for your Windows user only.</p>
 
 <h3>2. Get the script</h3>
-<table><tr><th>Way</th><th>How</th></tr><tr><td>Copy it from this guide</td><td>Open <a href="#ps-script-listing">the script listing</a> below → <em>Copy</em> → paste into Notepad → <em>Save as</em> <code>C:\src\setup-windows.ps1</code> (Save as type: <em>All files</em>). The script is plain ASCII, so any encoding works.</td></tr><tr><td>Download from GitHub</td><td>Open the repository → <code>setup-windows.ps1</code> → <em>Download raw file</em>, then in PowerShell: <code>Unblock-File $HOME\Downloads\setup-windows.ps1</code></td></tr><tr><td>Clone the repository</td><td>If Git is already installed: <code>git clone https://github.com/syyok-mohammad/platform-template.git</code> (public: no sign-in needed). The script is in the root folder.</td></tr></table>
+<table><tr><th>Way</th><th>How</th></tr><tr><td>Download in PowerShell (simplest)</td><td><code>mkdir C:\src -Force; cd C:\src; Invoke-WebRequest https://syyok-mohammad.github.io/platform-template/setup-windows.ps1 -OutFile setup-windows.ps1 -UseBasicParsing</code></td></tr><tr><td>Copy it from this guide</td><td>Open <a href="#ps-script-listing">the script listing</a> below → <em>Copy</em> → paste into Notepad → <em>Save as</em> <code>C:\src\setup-windows.ps1</code> (Save as type: <em>All files</em>). The script is plain ASCII, so any encoding works.</td></tr><tr><td>Download from GitHub</td><td>Open the repository → <code>setup-windows.ps1</code> → <em>Download raw file</em>, then in PowerShell: <code>Unblock-File $HOME\Downloads\setup-windows.ps1</code></td></tr><tr><td>Clone the repository</td><td>If Git is already installed: <code>git clone https://github.com/syyok-mohammad/platform-template.git</code> (public: no sign-in needed). The script is in the root folder.</td></tr></table>
 
 <h3>3. Run it</h3>
 <p>Open <strong>Windows Terminal</strong> or <strong>PowerShell</strong> as your normal user (not "Run as administrator"; the script asks for elevation

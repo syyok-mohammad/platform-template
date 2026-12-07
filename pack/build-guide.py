@@ -170,6 +170,7 @@ encrypted for your Windows user only.</p>
 
 <h3>2. Get the script</h3>
 {rows(['Way', 'How'], [
+ ['Download in PowerShell (simplest)', '<code>mkdir C:\\src -Force; cd C:\\src; Invoke-WebRequest https://syyok-mohammad.github.io/platform-template/setup-windows.ps1 -OutFile setup-windows.ps1 -UseBasicParsing</code>'],
  ['Copy it from this guide', 'Open <a href="#ps-script-listing">the script listing</a> below → <em>Copy</em> → paste into Notepad → <em>Save as</em> <code>C:\\src\\setup-windows.ps1</code> (Save as type: <em>All files</em>). The script is plain ASCII, so any encoding works.'],
  ['Download from GitHub', 'Open the repository → <code>setup-windows.ps1</code> → <em>Download raw file</em>, then in PowerShell: <code>Unblock-File $HOME\\Downloads\\setup-windows.ps1</code>'],
  ['Clone the repository', 'If Git is already installed: <code>git clone https://github.com/syyok-mohammad/platform-template.git</code> (public: no sign-in needed). The script is in the root folder.'],
@@ -1128,6 +1129,8 @@ details.listing summary {{ cursor: pointer; font-weight: 600; }}
 <h1>platform-starter – developer guide</h1>
 <p>New machine → template → running project → first feature, with every template option and run-time setting.
 .NET 10 · Angular 21 · PrimeNG 21 · SQL Server / PostgreSQL · iauth · local LLM.</p>
+<p>Online: <a href="https://syyok-mohammad.github.io/platform-template/">syyok-mohammad.github.io/platform-template</a> ·
+source: <a href="https://github.com/syyok-mohammad/platform-template">github.com/syyok-mohammad/platform-template</a></p>
 </header>
 {body}
 </main>
